@@ -429,6 +429,12 @@ class AuthorResolver:
                 confidence=1.0,
             )
 
+        # Do not blindly short-circuit via name-only local lookup when the mention carries
+        # explicit disambiguating life-date hints (e.g. "Dumas, Alexandre, 1802-1870").
+        hints = mention.extracted_hints or {}
+        if hints.get("birth_year") is not None or hints.get("death_year") is not None:
+            return None
+
         # 1. In-memory alias index hit
         if known_keys and norm_key in known_keys:
             return ResolutionDecision(
@@ -553,8 +559,15 @@ class AuthorResolver:
                 (mention.extracted_hints or {}).get("birth_year")
                 or (mention.extracted_hints or {}).get("death_year")
             )
+            # Only flag close multi-token homonyms when #1 does NOT uniquely win via exact primary label
+            # over a merely secondary/alias match (e.g., "Tom Wolfe" exact label beats "Thomas Wolfe" alias).
+            top_exact_over_alias = (
+                top_meta["match_kind"] == "exact_primary"
+                and sec_meta["match_kind"] != "exact_primary"
+            )
             if (
                 not has_date_hint
+                and not top_exact_over_alias
                 and top_sc >= MIN_MATCH_CONFIDENCE
                 and (top_sc - sec_sc) < AMBIGUOUS_MULTI_TOKEN_MARGIN
                 and top_meta["is_literary"]
@@ -658,12 +671,14 @@ class AuthorResolver:
                 return None  # Clear mononym -> allow match!
 
         # Case C: Single token is NOT an exact primary mononym (e.g. "Brontë", "Shelley",
-        # "Machado", "Guillén", "Goytisolo", "Dostoyevsky", "Gabo", "Fígaro").
-        # Check if multiple prominent literary authors share this surname/token in Wikidata.
+        # "Machado", "Guillén", "Goytisolo", "Dostoyevsky", "Dante", "Gabo").
+        # Allow universally dominant classical/literary icons (e.g., Dante Alighieri 273 vs 85,
+        # Fyodor Dostoyevsky 258 vs 10) when #1 has >= 200 sitelinks and >= 3x prominence over #2.
         if len(literary_cands) >= 2:
             top_links = max(literary_cands[0][3]["sitelinks"], 1)
             sec_links = literary_cands[1][3]["sitelinks"]
-            if sec_links >= 15 and (sec_links / top_links) >= 0.18:
+            is_dominant_icon = top_links >= 200 and (top_links / max(sec_links, 1)) >= 3.0
+            if not is_dominant_icon and sec_links >= 15 and (sec_links / top_links) >= 0.18:
                 return ResolutionDecision(
                     mention=mention,
                     status="ambiguous",
@@ -671,6 +686,8 @@ class AuthorResolver:
                     confidence=round(top_score * 0.65, 3),
                     candidates=candidate_summaries,
                 )
+            if is_dominant_icon:
+                return None
 
         # Also cross-check Open Library when single token isn't an exact mononym (or has family/given-name hit):
         # e.g., searching "Brontë" or "Shelley" or "Machado" or "Guillén" or "Goytisolo" returns
@@ -779,7 +796,9 @@ class AuthorResolver:
                 if k and v and k not in merged_ext_ids:
                     merged_ext_ids[k] = v
 
-        # Merge display aliases & compute safe lookup normalized_keys
+        # Merge display aliases from all sources, but build the O(1) auto-matching index
+        # (`safe_norm_keys`) only from high-trust identity fields (excluding Open Library's
+        # noisy crowd-sourced `alternate_names` dump, which can mix distinct homonyms or house names).
         raw_alias_pool: list[str] = [canonical_name, mention.query_name, mention.cleaned_name]
         for obs in observations:
             if obs.claimed_name:
@@ -787,15 +806,30 @@ class AuthorResolver:
             raw_alias_pool.extend(obs.claimed_aliases)
         aliases, _ = deduplicate_aliases(raw_alias_pool)
 
+        trusted_index_pool: list[str] = [canonical_name, mention.query_name]
+        structured_names = signals.get("structured_identity_names")
+        if structured_names:
+            trusted_index_pool.extend(list(structured_names))
+        else:
+            trusted_index_pool.extend(wd_aliases)
+        trusted_index_pool.extend(list(signals.get("pseudonyms") or []))
+        trusted_index_pool.extend(list(signals.get("nicknames") or []))
+        if isinstance(signals.get("birth_name"), str) and signals["birth_name"].strip():
+            trusted_index_pool.append(signals["birth_name"].strip())
+        if wp_obs and wp_obs.claimed_name:
+            trusted_index_pool.append(wp_obs.claimed_name)
+        if ol_obs and ol_obs.claimed_name:
+            trusted_index_pool.append(ol_obs.claimed_name)
+
         primary_labels = [
             lbl
             for lbl in (signals.get("label_en"), signals.get("label_es"), canonical_name)
             if isinstance(lbl, str) and lbl.strip()
         ]
         safe_norm_keys = _filter_indexable_keys(
-            aliases,
+            trusted_index_pool,
             primary_labels=primary_labels,
-            pseudonyms=list(signals.get("pseudonyms") or []),
+            pseudonyms=list(signals.get("pseudonyms") or []) + list(signals.get("nicknames") or []),
             matched_query_key=mention.normalized_key,
         )
 

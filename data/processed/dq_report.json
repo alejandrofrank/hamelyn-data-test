@@ -1,0 +1,547 @@
+{
+  "generated_at": "2026-12-20T20:49:18.262933+00:00",
+  "batch_id": "seed_run_v1",
+  "summary": {
+    "latest_batch_id": "seed_run_v1",
+    "total_mentions": 650,
+    "matched_mentions": 632,
+    "ambiguous_mentions": 8,
+    "unresolved_mentions": 4,
+    "non_person_mentions": 6,
+    "unique_canonical_authors": 553,
+    "duplicates_merged": 79,
+    "authors_3_sources": 547,
+    "authors_2_sources": 5,
+    "authors_1_source": 1,
+    "authors_with_conflicts": 141,
+    "conflicts_majority_resolved": 52,
+    "conflicts_tied_null": 116,
+    "pct_birth_year_filled": 97.47,
+    "pct_nationality_filled": 84.27,
+    "pct_bio_filled": 99.82,
+    "pct_work_count_filled": 95.3
+  },
+  "conflicts_by_field": {
+    "birth_date": {
+      "total": 26,
+      "majority_resolved": 15,
+      "conflict_tie": 11
+    },
+    "birth_year": {
+      "total": 29,
+      "majority_resolved": 23,
+      "conflict_tie": 6
+    },
+    "death_date": {
+      "total": 20,
+      "majority_resolved": 9,
+      "conflict_tie": 11
+    },
+    "death_year": {
+      "total": 10,
+      "majority_resolved": 5,
+      "conflict_tie": 5
+    },
+    "nationality": {
+      "total": 83,
+      "majority_resolved": 0,
+      "conflict_tie": 83
+    }
+  },
+  "sample_conflicts": [
+    {
+      "author_id": "08ab6fd3-619f-404e-9419-d6b1bfe64a42",
+      "canonical_name": "A. B. Yehoshua",
+      "field_name": "birth_date",
+      "resolution_outcome": "majority_resolved",
+      "winning_value": "1936-12-09",
+      "values_by_source": {
+        "wikidata": "1936-12-09",
+        "wikipedia": "1936-12-09",
+        "openlibrary": "1936-12-19"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "e220891f-5cd2-4206-a07e-e73601dea85d",
+      "canonical_name": "Aeschylus",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "Classical Athens",
+        "wikipedia": "Greece"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "a4488b84-13ba-40b8-a57b-26f2f2e8e25d",
+      "canonical_name": "Alfonsina Storni",
+      "field_name": "birth_date",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "1892-05-29",
+        "wikipedia": "1892-05-22"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "d70dcc39-c0d9-4c31-92f8-7d20b6724deb",
+      "canonical_name": "Andrei Platonov",
+      "field_name": "birth_date",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "1899-08-16",
+        "wikipedia": "1899-08-28"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "17f97500-bc69-46cf-b233-560e749c9d68",
+      "canonical_name": "B. Traven",
+      "field_name": "birth_year",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": 1882,
+        "openlibrary": 1890
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "17f97500-bc69-46cf-b233-560e749c9d68",
+      "canonical_name": "B. Traven",
+      "field_name": "death_date",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "1969-03-26",
+        "openlibrary": "1969-03-27"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "83464622-22f8-4875-86c0-0797c2515f97",
+      "canonical_name": "Bohumil Hrabal",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "Czechoslovakia",
+        "wikipedia": "Czech Republic"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "59dfbdb4-59a6-4706-a2f3-9a2db83ca7c5",
+      "canonical_name": "Bram Stoker",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "United Kingdom of Great Britain and Ireland",
+        "wikipedia": "Ireland"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "6433ad1c-b7d7-4293-94f8-1240557a6ad5",
+      "canonical_name": "Bruno Schulz",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "Austria–Hungary",
+        "wikipedia": "Poland"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "fd13f5d7-2e72-42d0-8826-de7e61382d86",
+      "canonical_name": "Carmen Martín Gaite",
+      "field_name": "death_date",
+      "resolution_outcome": "majority_resolved",
+      "winning_value": "2000-07-23",
+      "values_by_source": {
+        "wikidata": "2000-07-22",
+        "wikipedia": "2000-07-23",
+        "openlibrary": "2000-07-23"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "56f47a55-993f-4a2e-892f-56abd7f8b27a",
+      "canonical_name": "Che Guevara",
+      "field_name": "birth_date",
+      "resolution_outcome": "majority_resolved",
+      "winning_value": "1928-06-14",
+      "values_by_source": {
+        "wikidata": "1928-06-14",
+        "wikipedia": "1928-05-14",
+        "openlibrary": "1928-06-14"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "56f47a55-993f-4a2e-892f-56abd7f8b27a",
+      "canonical_name": "Che Guevara",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "Cuba",
+        "wikipedia": "Argentina"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "47fb1473-613c-40a3-a629-5898565ca7aa",
+      "canonical_name": "Chinua Achebe",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "Colonial Nigeria",
+        "wikipedia": "Nigeria"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "773c9a67-4ba1-410a-bcd2-84e2cadb38ad",
+      "canonical_name": "Clarice Lispector",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "Ukrainian Soviet Socialist Republic",
+        "wikipedia": "Ukraine"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "31164bf9-b022-4974-8042-a522d0d24f8e",
+      "canonical_name": "Confucius",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "Lu",
+        "wikipedia": "China"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "220f017f-3320-418b-9d01-e38f5b0a83c1",
+      "canonical_name": "Danilo Kiš",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "Socialist Federal Republic of Yugoslavia",
+        "wikipedia": "Serbia"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "e7f25ad7-4873-46d7-ab64-73916eb1e76c",
+      "canonical_name": "Dante Alighieri",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "Republic of Florence",
+        "wikipedia": "Italy"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "77907f25-4d7f-4905-a4c7-df90ecca4646",
+      "canonical_name": "Diamela Eltit",
+      "field_name": "birth_year",
+      "resolution_outcome": "majority_resolved",
+      "winning_value": "1947",
+      "values_by_source": {
+        "wikidata": 1947,
+        "wikipedia": 1947,
+        "openlibrary": 1949
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "85df69dd-71e5-492e-97d2-9fcaca249acc",
+      "canonical_name": "Don Juan Manuel",
+      "field_name": "death_year",
+      "resolution_outcome": "majority_resolved",
+      "winning_value": "1348",
+      "values_by_source": {
+        "wikidata": 1349,
+        "wikipedia": 1348,
+        "openlibrary": 1348
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "85df69dd-71e5-492e-97d2-9fcaca249acc",
+      "canonical_name": "Don Juan Manuel",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "Crown of Castile",
+        "wikipedia": "Spain"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "27ad34b4-bb51-4713-8d62-3eeba5b83692",
+      "canonical_name": "Edward Said",
+      "field_name": "death_date",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "2003-09-25",
+        "wikipedia": "2003-09-24"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "c9268608-29df-4422-9e54-9f7cd8c348d1",
+      "canonical_name": "Eileen Chang",
+      "field_name": "nationality",
+      "resolution_outcome": "conflict_tie",
+      "winning_value": null,
+      "values_by_source": {
+        "wikidata": "United States",
+        "wikipedia": "China"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "835f8bf4-4075-4a1f-b57d-165c26f44971",
+      "canonical_name": "Elena Fortún",
+      "field_name": "birth_date",
+      "resolution_outcome": "majority_resolved",
+      "winning_value": "1886-11-17",
+      "values_by_source": {
+        "wikidata": "1886-11-17",
+        "wikipedia": "1886-11-18",
+        "openlibrary": "1886-11-17"
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "a6055bc4-c32e-4592-b342-ebc253fa1c6f",
+      "canonical_name": "Emilia Pardo Bazán",
+      "field_name": "birth_year",
+      "resolution_outcome": "majority_resolved",
+      "winning_value": "1851",
+      "values_by_source": {
+        "wikidata": 1851,
+        "wikipedia": 1851,
+        "openlibrary": 1852
+      },
+      "distinct_value_count": 2
+    },
+    {
+      "author_id": "992b947d-5ed3-4e74-bb00-f60f9afb7edb",
+      "canonical_name": "Eugène Ionesco",
+      "field_name": "birth_year",
+      "resolution_outcome": "majority_resolved",
+      "winning_value": "1909",
+      "values_by_source": {
+        "wikidata": 1909,
+        "wikipedia": 1909,
+        "openlibrary": 1912
+      },
+      "distinct_value_count": 2
+    }
+  ],
+  "non_matched_breakdown": {
+    "counts_by_status": {
+      "ambiguous": 8,
+      "non_person": 6,
+      "unresolved": 4
+    },
+    "counts_by_match_method": {
+      "ambiguous_homonyms": 2,
+      "ambiguous_single_token_multi_author": 3,
+      "ambiguous_single_token_non_book": 2,
+      "ambiguous_single_token_surname": 1,
+      "no_confident_match": 4,
+      "non_person_blank_row": 1,
+      "non_person_collective_or_unknown": 5
+    },
+    "items_by_status": {
+      "ambiguous": [
+        {
+          "source_row_num": 172,
+          "raw_name": "Shelley",
+          "normalized_name": "Shelley",
+          "match_method": "ambiguous_single_token_multi_author",
+          "match_confidence": 0.385,
+          "non_person_reason": null,
+          "candidate_count": 5
+        },
+        {
+          "source_row_num": 295,
+          "raw_name": "John Williams",
+          "normalized_name": "John Williams",
+          "match_method": "ambiguous_homonyms",
+          "match_confidence": 0.904,
+          "non_person_reason": null,
+          "candidate_count": 5
+        },
+        {
+          "source_row_num": 311,
+          "raw_name": "Mary Wollstonecraft Godwin",
+          "normalized_name": "Mary Wollstonecraft Godwin",
+          "match_method": "ambiguous_homonyms",
+          "match_confidence": 0.86,
+          "non_person_reason": null,
+          "candidate_count": 2
+        },
+        {
+          "source_row_num": 431,
+          "raw_name": "Machado",
+          "normalized_name": "Machado",
+          "match_method": "ambiguous_single_token_multi_author",
+          "match_confidence": 0.386,
+          "non_person_reason": null,
+          "candidate_count": 6
+        },
+        {
+          "source_row_num": 480,
+          "raw_name": "Rosalía",
+          "normalized_name": "Rosalía",
+          "match_method": "ambiguous_single_token_non_book",
+          "match_confidence": 0.47,
+          "non_person_reason": null,
+          "candidate_count": 6
+        },
+        {
+          "source_row_num": 516,
+          "raw_name": "Goytisolo",
+          "normalized_name": "Goytisolo",
+          "match_method": "ambiguous_single_token_surname",
+          "match_confidence": 0.437,
+          "non_person_reason": null,
+          "candidate_count": 2
+        },
+        {
+          "source_row_num": 548,
+          "raw_name": "Guillén",
+          "normalized_name": "Guillén",
+          "match_method": "ambiguous_single_token_multi_author",
+          "match_confidence": 0.358,
+          "non_person_reason": null,
+          "candidate_count": 6
+        },
+        {
+          "source_row_num": 579,
+          "raw_name": "Brontë",
+          "normalized_name": "Brontë",
+          "match_method": "ambiguous_single_token_non_book",
+          "match_confidence": 0.168,
+          "non_person_reason": null,
+          "candidate_count": 4
+        }
+      ],
+      "unresolved": [
+        {
+          "source_row_num": 182,
+          "raw_name": "Jorge Luis Borges y Adolfo Bioy Casares",
+          "normalized_name": "Jorge Luis Borges y Adolfo Bioy Casares",
+          "match_method": "no_confident_match",
+          "match_confidence": 0.0,
+          "non_person_reason": null,
+          "candidate_count": 0
+        },
+        {
+          "source_row_num": 486,
+          "raw_name": "Lucía Benavente Ortuño",
+          "normalized_name": "Lucía Benavente Ortuño",
+          "match_method": "no_confident_match",
+          "match_confidence": 0.0,
+          "non_person_reason": null,
+          "candidate_count": 0
+        },
+        {
+          "source_row_num": 528,
+          "raw_name": "Cide Hamete Benengeli",
+          "normalized_name": "Cide Hamete Benengeli",
+          "match_method": "no_confident_match",
+          "match_confidence": 0.443,
+          "non_person_reason": null,
+          "candidate_count": 1
+        },
+        {
+          "source_row_num": 557,
+          "raw_name": "Tomás Ibarrola Sáenz",
+          "normalized_name": "Tomás Ibarrola Sáenz",
+          "match_method": "no_confident_match",
+          "match_confidence": 0.0,
+          "non_person_reason": null,
+          "candidate_count": 0
+        }
+      ],
+      "non_person": [
+        {
+          "source_row_num": 150,
+          "raw_name": "Anónimo",
+          "normalized_name": "Anónimo",
+          "match_method": "non_person_collective_or_unknown",
+          "match_confidence": 1.0,
+          "non_person_reason": "collective_or_unknown",
+          "candidate_count": 0
+        },
+        {
+          "source_row_num": 179,
+          "raw_name": "Desconocido",
+          "normalized_name": "Desconocido",
+          "match_method": "non_person_collective_or_unknown",
+          "match_confidence": 1.0,
+          "non_person_reason": "collective_or_unknown",
+          "candidate_count": 0
+        },
+        {
+          "source_row_num": 241,
+          "raw_name": "",
+          "normalized_name": null,
+          "match_method": "non_person_blank_row",
+          "match_confidence": 1.0,
+          "non_person_reason": "blank_row",
+          "candidate_count": 0
+        },
+        {
+          "source_row_num": 470,
+          "raw_name": "VV.AA.",
+          "normalized_name": "VV.AA.",
+          "match_method": "non_person_collective_or_unknown",
+          "match_confidence": 1.0,
+          "non_person_reason": "collective_or_unknown",
+          "candidate_count": 0
+        },
+        {
+          "source_row_num": 650,
+          "raw_name": "Anonymous",
+          "normalized_name": "Anonymous",
+          "match_method": "non_person_collective_or_unknown",
+          "match_confidence": 1.0,
+          "non_person_reason": "collective_or_unknown",
+          "candidate_count": 0
+        },
+        {
+          "source_row_num": 651,
+          "raw_name": "Various Authors",
+          "normalized_name": "Various Authors",
+          "match_method": "non_person_collective_or_unknown",
+          "match_confidence": 1.0,
+          "non_person_reason": "collective_or_unknown",
+          "candidate_count": 0
+        }
+      ]
+    }
+  }
+}

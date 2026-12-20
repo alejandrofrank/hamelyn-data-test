@@ -169,14 +169,26 @@ def run_pipeline(
 
             # 2. Identify first representative mention per unique normalized key not yet in local registry
             #    so external API extraction can run politely in parallel without duplicate requests.
-            pending_by_key: dict[str, NormalizedMention] = {}
+            def _prefetch_key(mention_obj: NormalizedMention) -> tuple[str, Any, Any]:
+                hints = mention_obj.extracted_hints or {}
+                return (
+                    mention_obj.normalized_key,
+                    hints.get("birth_year"),
+                    hints.get("death_year"),
+                )
+
+            pending_by_key: dict[tuple[str, Any, Any], NormalizedMention] = {}
             for m in mentions:
                 if m.is_non_person or not m.normalized_key:
                     continue
-                if m.normalized_key in known_keys:
+                if m.normalized_key in known_keys and not (
+                    (m.extracted_hints or {}).get("birth_year")
+                    or (m.extracted_hints or {}).get("death_year")
+                ):
                     continue
-                if m.normalized_key not in pending_by_key:
-                    pending_by_key[m.normalized_key] = m
+                pkey = _prefetch_key(m)
+                if pkey not in pending_by_key:
+                    pending_by_key[pkey] = m
 
             logger.info(
                 "Pre-clean collapsed %d rows -> %d unique lookup keys needing external resolution",
@@ -184,7 +196,7 @@ def run_pipeline(
                 len(pending_by_key),
             )
 
-            prefetched: dict[str, ResolutionDecision] = {}
+            prefetched: dict[tuple[str, Any, Any], ResolutionDecision] = {}
             if pending_by_key:
                 # Use a read-only resolver without DB handle inside worker threads for pure HTTP prefetching.
                 fetch_resolver = AuthorResolver(
@@ -195,7 +207,9 @@ def run_pipeline(
                     repo=None,
                 )
 
-                def _resolve_one(item: tuple[str, NormalizedMention]) -> tuple[str, ResolutionDecision]:
+                def _resolve_one(
+                    item: tuple[tuple[str, Any, Any], NormalizedMention],
+                ) -> tuple[tuple[str, Any, Any], ResolutionDecision]:
                     key, mention_obj = item
                     return key, fetch_resolver.resolve_external(mention_obj, known_keys=known_keys)
 
@@ -247,7 +261,7 @@ def run_pipeline(
                     method_counts[local_decision.match_method] = method_counts.get(local_decision.match_method, 0) + 1
                     continue
 
-                decision = prefetched.get(mention.normalized_key)
+                decision = prefetched.get(_prefetch_key(mention))
                 if decision is None:
                     decision = resolver.resolve_external(mention, known_keys=known_keys)
                 else:
