@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hamelyn_authors}
+      POSTGRES_USER: ${POSTGRES_USER:-hamelyn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hamelyn}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/views.sql:/docker-entrypoint-initdb.d/02_views.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hamelyn} -d ${POSTGRES_DB:-hamelyn_authors}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  pipeline:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://hamelyn:hamelyn@postgres:5432/hamelyn_authors}
+      REDIS_ENABLED: ${REDIS_ENABLED:-false}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      HTTP_CACHE_DIR: /app/.cache/http
+      USER_AGENT: "${USER_AGENT:-HamelynAuthorEnrichment/1.0 (https://github.com/hamelyn-data-test; contact: data-engineering@example.com)}"
+      API_CONCURRENCY: ${API_CONCURRENCY:-4}
+      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-20}
+      OFFLINE_ONLY: ${OFFLINE_ONLY:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./data:/app/data
+      - ./.cache:/app/.cache
+      - ./src:/app/src
+      - ./sql:/app/sql
+      - ./tests:/app/tests
+
+volumes:
+  pgdata:
