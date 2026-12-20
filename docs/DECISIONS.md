@@ -63,8 +63,8 @@ Short, concrete summary of the scoping, data modeling, entity-resolution, and da
 ---
 
 ## 6. Data Quality
-- **Checks implemented (93 passing tests):**
-  - 86 offline unit tests (`test_normalize`, `test_coordinator`, `test_http_client`, `test_sources`, `test_reconcile`, `test_resolver`, `test_export_and_storage`).
+- **Checks implemented (96 passing tests):**
+  - 89 offline unit tests (`test_normalize`, `test_coordinator`, `test_http_client`, `test_sources`, `test_reconcile`, `test_resolver`, `test_export_and_storage`, `test_dashboard`).
   - 7 live PostgreSQL DQ integration tests (`tests/test_dq_integration.py`) verifying 100% seed traceability (650/650), non-person filtering, 20 duplicate/pen-name merge groups, role & life-date hint application, homonym separation (`Tom Wolfe` ≠ `Thomas Wolfe`), all 6 ambiguous single-token surnames, chronological validity (`birth_year <= death_year`), and `has_conflicts` ↔ `v_author_conflicts` parity.
 - **Observed results (`seed_run_v1`):**
   - **650** mentions → **632** matched (**553** canonical authors, **79** duplicates/aliases merged), **8** ambiguous (`Shelley`, `Machado`, `Brontë`, `Goytisolo`, `Guillén`, `Rosalía`, `John Williams`, `Mary Wollstonecraft Godwin`), **4** unresolved (`Jorge Luis Borges y Adolfo Bioy Casares` co-author string, `Cide Hamete Benengeli` fictional narrator, `Lucía Benavente Ortuño` & `Tomás Ibarrola Sáenz` unlisted names), **6** non-person/blank.

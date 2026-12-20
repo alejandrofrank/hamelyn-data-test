@@ -46,7 +46,7 @@ Full report: [data/processed/dq_report.md](data/processed/dq_report.md)
 | Field conflicts resolved by **2-vs-1 majority** | **52** |
 | Field conflicts left **`NULL` on true tie** (preserved in `v_author_conflicts`) | **116** |
 | Completeness (`short_bio` / `birth_year` / `work_count` / `nationality`) | **99.8% / 97.5% / 95.3% / 84.3%** |
-| Automated test suite (86 unit + 7 live PostgreSQL DQ integration tests) | **93 passed, 0 failed** |
+| Automated test suite (89 unit + 7 live PostgreSQL DQ integration tests) | **96 passed, 0 failed** |
 
 ---
 
@@ -163,7 +163,7 @@ python -m unittest discover -s tests -v
 |   |-- dashboard.py              # stdlib HTTP + JSON server for technical data inspection
 |   |-- dashboard_static/         # zero-CDN single-page technical inspection UI
 |   `-- main.py                   # CLI pipeline entrypoint
-|-- tests/                        # 86 unit tests + 7 live PostgreSQL DQ integration tests
+|-- tests/                        # 89 unit tests + 7 live PostgreSQL DQ integration tests
 |-- data/
 |   |-- raw/authors_seed.csv      # Hamelyn seed input, untouched
 |   `-- processed/
@@ -182,7 +182,8 @@ python -m unittest discover -s tests -v
 |       |-- architecture_blueprint.html
 |       `-- dwh_model_blueprint.html
 `-- ai-usage/
-    `-- README.md                 # transparent AI usage & validation log
+    |-- README.md                 # transparent AI usage & validation log
+    `-- conversation-01.md        # full sanitized prompt & design conversation transcript
 ```
 
 ---
