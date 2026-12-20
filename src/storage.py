@@ -143,13 +143,20 @@ def _collect_decision_identity(
 
     aliases, derived_keys = deduplicate_aliases(alias_inputs)
 
-    extra_keys: list[str] = list(derived_keys)
-    for k in decision.normalized_keys:
-        folded = fold_key(k)
-        if folded:
-            extra_keys.append(folded)
-    if decision.mention.normalized_key:
-        extra_keys.append(decision.mention.normalized_key)
+    # Respect the resolver's curated high-precision `normalized_keys` when provided so
+    # noisy catalog alternate_names or bare shared surnames never pollute the O(1) lookup index.
+    if decision.normalized_keys:
+        extra_keys: list[str] = []
+        for k in decision.normalized_keys:
+            folded = fold_key(k)
+            if folded:
+                extra_keys.append(folded)
+        if decision.mention.normalized_key and decision.mention.token_count >= 2:
+            extra_keys.append(decision.mention.normalized_key)
+    else:
+        extra_keys = list(derived_keys)
+        if decision.mention.normalized_key:
+            extra_keys.append(decision.mention.normalized_key)
     normalized_keys = _dedupe_preserve_order(extra_keys)
 
     # Merge external IDs and record which source discovered each ID.
@@ -352,6 +359,39 @@ class PostgresRepository:
             row.get("merged_into_author_id"),
         )
 
+    def _has_conflicting_external_id_cur(
+        self,
+        cur: Any,
+        author_id: str,
+        incoming_external_ids: dict[str, str],
+    ) -> bool:
+        """Return True if ``author_id`` already holds a different authoritative ID of the same type."""
+        authoritative_types = ("wikidata", "openlibrary", "viaf", "isni")
+        incoming_auth = {
+            k: v for k, v in _normalize_external_ids(incoming_external_ids).items()
+            if k in authoritative_types
+        }
+        if not incoming_auth:
+            return False
+
+        cur.execute(
+            """
+            SELECT id_type, id_value
+            FROM author_external_ids
+            WHERE author_id = %s
+              AND id_type = ANY(%s::TEXT[])
+            """,
+            (author_id, list(incoming_auth.keys())),
+        )
+        rows = cur.fetchall() or []
+        for row in rows:
+            id_type = str(row["id_type"]).lower()
+            existing_val = str(row["id_value"]).strip()
+            incoming_val = incoming_auth.get(id_type)
+            if incoming_val and existing_val and existing_val != incoming_val:
+                return True
+        return False
+
     def find_author_by_norm_key(self, norm_key: str) -> str | None:
         """Find an author by normalized key, following any ``merged_into_author_id`` chain."""
         if not norm_key or not norm_key.strip():
@@ -435,7 +475,19 @@ class PostgresRepository:
 
                 author_id = self._find_author_by_external_ids_cur(cur, external_ids)
                 if author_id is None:
-                    author_id = self._find_author_by_norm_keys_cur(cur, new_norm_keys)
+                    # Only fall back to normalized-key lookup using the mention's primary key
+                    # (never broad alias overlap), and refuse to merge if authoritative IDs conflict
+                    # (e.g., Q38337 Alexandre Dumas père != Q169150 Alexandre Dumas fils).
+                    fallback_keys = (
+                        [decision.mention.normalized_key]
+                        if decision.mention.normalized_key
+                        else new_norm_keys[:1]
+                    )
+                    candidate_id = self._find_author_by_norm_keys_cur(cur, fallback_keys)
+                    if candidate_id is not None and not self._has_conflicting_external_id_cur(
+                        cur, candidate_id, external_ids
+                    ):
+                        author_id = candidate_id
                 if author_id is None and decision.matched_author_id:
                     cur.execute(
                         """
@@ -469,11 +521,11 @@ class PostgresRepository:
                     existing_aliases = list((existing or {}).get("aliases") or [])
                     existing_keys = list((existing or {}).get("normalized_keys") or [])
 
-                    merged_aliases, merged_alias_keys = deduplicate_aliases(
+                    merged_aliases, _ = deduplicate_aliases(
                         existing_aliases + new_aliases
                     )
                     merged_norm_keys = _dedupe_preserve_order(
-                        existing_keys + new_norm_keys + merged_alias_keys
+                        existing_keys + new_norm_keys
                     )
 
                     cur.execute(

@@ -114,6 +114,7 @@ _COMPACT_CLAIM_PROPS: tuple[str, ...] = (
     "P569",
     "P570",
     "P742",
+    "P1449",
     "P1477",
     "P1559",
     "P648",
@@ -485,16 +486,62 @@ class WikidataClient:
 
         return [candidates_by_qid[qid] for qid in qid_order]
 
+    def _entity_disk_path(self, qid: str) -> Path | None:
+        cache_dir = getattr(self.http_client, "cache_dir", None)
+        if cache_dir is None:
+            return None
+        return Path(cache_dir) / "wikidata" / "entities" / f"{qid}.json"
+
+    def _load_entity_from_disk(self, qid: str) -> dict[str, Any] | None:
+        path = self._entity_disk_path(qid)
+        if path is None or not path.exists():
+            return None
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else None
+        except (OSError, ValueError):
+            return None
+
+    def _save_entity_to_disk(self, qid: str, entity: dict[str, Any]) -> None:
+        path = self._entity_disk_path(qid)
+        if path is None:
+            return
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            serialized = json.dumps(entity, ensure_ascii=False, separators=(",", ":"))
+            fd, tmp_name = tempfile.mkstemp(prefix=f"{qid}.", suffix=".tmp", dir=str(path.parent))
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as tmp_file:
+                    tmp_file.write(serialized)
+                os.replace(tmp_name, path)
+            finally:
+                if os.path.exists(tmp_name):
+                    try:
+                        os.unlink(tmp_name)
+                    except OSError:
+                        pass
+        except OSError as exc:
+            logger.debug("Could not persist Wikidata entity %s to disk: %s", qid, exc)
+
     def fetch_entities(self, qids: list[str]) -> dict[str, dict[str, Any]]:
-        """Fetch full Wikidata entities in sorted batches of up to 25 with in-memory caching."""
+        """Fetch full Wikidata entities in sorted batches with per-QID memory + disk caching."""
         cleaned_qids = _dedupe_preserve_order(
             [str(q).strip().upper() for q in qids if isinstance(q, str) and _QID_RE.match(q.strip().upper())]
         )
         if not cleaned_qids:
             return {}
 
+        missing: list[str] = []
         with self._lock:
-            missing = sorted(q for q in cleaned_qids if q not in self._entity_cache)
+            for q in cleaned_qids:
+                if q in self._entity_cache:
+                    continue
+                disk_ent = self._load_entity_from_disk(q)
+                if disk_ent is not None:
+                    self._entity_cache[q] = disk_ent
+                else:
+                    missing.append(q)
+        missing.sort()
 
         for start in range(0, len(missing), _ENTITY_BATCH_SIZE):
             batch = missing[start : start + _ENTITY_BATCH_SIZE]
@@ -516,14 +563,17 @@ class WikidataClient:
             if not isinstance(entities, dict):
                 continue
 
+            to_persist: list[tuple[str, dict[str, Any]]] = []
             with self._lock:
                 for key_qid, entity in entities.items():
                     if not isinstance(entity, dict) or "missing" in entity:
                         continue
                     canonical_id = entity.get("id") or key_qid
                     self._entity_cache[key_qid] = entity
-                    if isinstance(canonical_id, str) and canonical_id:
+                    to_persist.append((key_qid, entity))
+                    if isinstance(canonical_id, str) and canonical_id and canonical_id != key_qid:
                         self._entity_cache[canonical_id] = entity
+                        to_persist.append((canonical_id, entity))
                     label = _extract_lang_value(entity.get("labels"), "en") or _extract_lang_value(
                         entity.get("labels"), "es"
                     )
@@ -531,6 +581,8 @@ class WikidataClient:
                         self._label_cache.setdefault(key_qid, label)
                         if isinstance(canonical_id, str) and canonical_id:
                             self._label_cache.setdefault(canonical_id, label)
+            for persist_qid, persist_ent in to_persist:
+                self._save_entity_to_disk(persist_qid, persist_ent)
 
         with self._lock:
             return {q: self._entity_cache[q] for q in cleaned_qids if q in self._entity_cache}
@@ -654,29 +706,32 @@ class WikidataClient:
         death_year, death_date = _extract_best_time(entity, "P570")
 
         pseudonyms = _extract_strings(entity, "P742")
+        nicknames = _extract_strings(entity, "P1449")
         birth_names = _extract_strings(entity, "P1477")
         birth_name = birth_names[0] if birth_names else None
         native_names = _extract_strings(entity, "P1559")
 
-        raw_aliases: list[str] = []
+        structured_names: list[str] = []
         if label_en:
-            raw_aliases.append(label_en)
+            structured_names.append(label_en)
         if label_es:
-            raw_aliases.append(label_es)
-        raw_aliases.extend(_extract_lang_aliases(entity, "en"))
-        raw_aliases.extend(_extract_lang_aliases(entity, "es"))
-        raw_aliases.extend(pseudonyms)
-        raw_aliases.extend(birth_names)
-        raw_aliases.extend(native_names)
-
-        # Include Russian and other requested-language labels/Russian aliases for cross-script matching.
+            structured_names.append(label_es)
+        structured_names.extend(pseudonyms)
+        structured_names.extend(nicknames)
+        structured_names.extend(birth_names)
+        structured_names.extend(native_names)
         for lang in ("ru", "fr", "de", "pt", "it", "ja", "zh"):
             lang_label = _extract_lang_value(labels, lang)
             if lang_label:
-                raw_aliases.append(lang_label)
+                structured_names.append(lang_label)
+
+        raw_aliases: list[str] = list(structured_names)
+        raw_aliases.extend(_extract_lang_aliases(entity, "en"))
+        raw_aliases.extend(_extract_lang_aliases(entity, "es"))
         raw_aliases.extend(_extract_lang_aliases(entity, "ru"))
 
         all_aliases, _ = deduplicate_aliases(raw_aliases)
+        structured_identity_names, _ = deduplicate_aliases(structured_names)
 
         external_ids: dict[str, str] = {}
         if qid:
@@ -718,7 +773,9 @@ class WikidataClient:
             "death_year": death_year,
             "death_date": death_date,
             "pseudonyms": pseudonyms,
+            "nicknames": nicknames,
             "birth_name": birth_name,
+            "structured_identity_names": structured_identity_names,
             "all_aliases": all_aliases,
             "external_ids": external_ids,
         }

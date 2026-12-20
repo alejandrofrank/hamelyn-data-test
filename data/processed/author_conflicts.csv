@@ -1,0 +1,169 @@
+author_id,canonical_name,field_name,resolution_outcome,winning_value,values_by_source,distinct_value_count,updated_at
+08ab6fd3-619f-404e-9419-d6b1bfe64a42,A. B. Yehoshua,birth_date,majority_resolved,1936-12-09,"{""openlibrary"": ""1936-12-19"", ""wikidata"": ""1936-12-09"", ""wikipedia"": ""1936-12-09""}",2,2026-12-20T20:49:00.141574+00:00
+e220891f-5cd2-4206-a07e-e73601dea85d,Aeschylus,nationality,conflict_tie,,"{""wikidata"": ""Classical Athens"", ""wikipedia"": ""Greece""}",2,2026-12-20T20:49:00.141574+00:00
+a4488b84-13ba-40b8-a57b-26f2f2e8e25d,Alfonsina Storni,birth_date,conflict_tie,,"{""wikidata"": ""1892-05-29"", ""wikipedia"": ""1892-05-22""}",2,2026-12-20T20:49:00.141574+00:00
+d70dcc39-c0d9-4c31-92f8-7d20b6724deb,Andrei Platonov,birth_date,conflict_tie,,"{""wikidata"": ""1899-08-16"", ""wikipedia"": ""1899-08-28""}",2,2026-12-20T20:49:00.141574+00:00
+17f97500-bc69-46cf-b233-560e749c9d68,B. Traven,birth_year,conflict_tie,,"{""openlibrary"": 1890, ""wikidata"": 1882}",2,2026-12-20T20:49:00.141574+00:00
+17f97500-bc69-46cf-b233-560e749c9d68,B. Traven,death_date,conflict_tie,,"{""openlibrary"": ""1969-03-27"", ""wikidata"": ""1969-03-26""}",2,2026-12-20T20:49:00.141574+00:00
+83464622-22f8-4875-86c0-0797c2515f97,Bohumil Hrabal,nationality,conflict_tie,,"{""wikidata"": ""Czechoslovakia"", ""wikipedia"": ""Czech Republic""}",2,2026-12-20T20:49:00.141574+00:00
+59dfbdb4-59a6-4706-a2f3-9a2db83ca7c5,Bram Stoker,nationality,conflict_tie,,"{""wikidata"": ""United Kingdom of Great Britain and Ireland"", ""wikipedia"": ""Ireland""}",2,2026-12-20T20:49:00.141574+00:00
+6433ad1c-b7d7-4293-94f8-1240557a6ad5,Bruno Schulz,nationality,conflict_tie,,"{""wikidata"": ""Austria–Hungary"", ""wikipedia"": ""Poland""}",2,2026-12-20T20:49:00.141574+00:00
+fd13f5d7-2e72-42d0-8826-de7e61382d86,Carmen Martín Gaite,death_date,majority_resolved,2000-07-23,"{""openlibrary"": ""2000-07-23"", ""wikidata"": ""2000-07-22"", ""wikipedia"": ""2000-07-23""}",2,2026-12-20T20:49:00.141574+00:00
+56f47a55-993f-4a2e-892f-56abd7f8b27a,Che Guevara,birth_date,majority_resolved,1928-06-14,"{""openlibrary"": ""1928-06-14"", ""wikidata"": ""1928-06-14"", ""wikipedia"": ""1928-05-14""}",2,2026-12-20T20:49:00.141574+00:00
+56f47a55-993f-4a2e-892f-56abd7f8b27a,Che Guevara,nationality,conflict_tie,,"{""wikidata"": ""Cuba"", ""wikipedia"": ""Argentina""}",2,2026-12-20T20:49:00.141574+00:00
+47fb1473-613c-40a3-a629-5898565ca7aa,Chinua Achebe,nationality,conflict_tie,,"{""wikidata"": ""Colonial Nigeria"", ""wikipedia"": ""Nigeria""}",2,2026-12-20T20:49:00.141574+00:00
+773c9a67-4ba1-410a-bcd2-84e2cadb38ad,Clarice Lispector,nationality,conflict_tie,,"{""wikidata"": ""Ukrainian Soviet Socialist Republic"", ""wikipedia"": ""Ukraine""}",2,2026-12-20T20:49:00.141574+00:00
+31164bf9-b022-4974-8042-a522d0d24f8e,Confucius,nationality,conflict_tie,,"{""wikidata"": ""Lu"", ""wikipedia"": ""China""}",2,2026-12-20T20:49:00.141574+00:00
+220f017f-3320-418b-9d01-e38f5b0a83c1,Danilo Kiš,nationality,conflict_tie,,"{""wikidata"": ""Socialist Federal Republic of Yugoslavia"", ""wikipedia"": ""Serbia""}",2,2026-12-20T20:49:00.141574+00:00
+e7f25ad7-4873-46d7-ab64-73916eb1e76c,Dante Alighieri,nationality,conflict_tie,,"{""wikidata"": ""Republic of Florence"", ""wikipedia"": ""Italy""}",2,2026-12-20T20:49:00.141574+00:00
+77907f25-4d7f-4905-a4c7-df90ecca4646,Diamela Eltit,birth_year,majority_resolved,1947,"{""openlibrary"": 1949, ""wikidata"": 1947, ""wikipedia"": 1947}",2,2026-12-20T20:49:00.141574+00:00
+85df69dd-71e5-492e-97d2-9fcaca249acc,Don Juan Manuel,death_year,majority_resolved,1348,"{""openlibrary"": 1348, ""wikidata"": 1349, ""wikipedia"": 1348}",2,2026-12-20T20:49:00.141574+00:00
+85df69dd-71e5-492e-97d2-9fcaca249acc,Don Juan Manuel,nationality,conflict_tie,,"{""wikidata"": ""Crown of Castile"", ""wikipedia"": ""Spain""}",2,2026-12-20T20:49:00.141574+00:00
+27ad34b4-bb51-4713-8d62-3eeba5b83692,Edward Said,death_date,conflict_tie,,"{""wikidata"": ""2003-09-25"", ""wikipedia"": ""2003-09-24""}",2,2026-12-20T20:49:00.141574+00:00
+c9268608-29df-4422-9e54-9f7cd8c348d1,Eileen Chang,nationality,conflict_tie,,"{""wikidata"": ""United States"", ""wikipedia"": ""China""}",2,2026-12-20T20:49:00.141574+00:00
+835f8bf4-4075-4a1f-b57d-165c26f44971,Elena Fortún,birth_date,majority_resolved,1886-11-17,"{""openlibrary"": ""1886-11-17"", ""wikidata"": ""1886-11-17"", ""wikipedia"": ""1886-11-18""}",2,2026-12-20T20:49:00.141574+00:00
+a6055bc4-c32e-4592-b342-ebc253fa1c6f,Emilia Pardo Bazán,birth_year,majority_resolved,1851,"{""openlibrary"": 1852, ""wikidata"": 1851, ""wikipedia"": 1851}",2,2026-12-20T20:49:00.141574+00:00
+992b947d-5ed3-4e74-bb00-f60f9afb7edb,Eugène Ionesco,birth_year,majority_resolved,1909,"{""openlibrary"": 1912, ""wikidata"": 1909, ""wikipedia"": 1909}",2,2026-12-20T20:49:00.141574+00:00
+d52a4c3d-5a71-4441-912d-8b4db700bc80,Euripides,nationality,conflict_tie,,"{""wikidata"": ""Classical Athens"", ""wikipedia"": ""Greece""}",2,2026-12-20T20:49:00.141574+00:00
+a30debe7-80fc-40f8-a411-9c67dac2a2b3,Federico García Lorca,death_date,majority_resolved,1936-08-19,"{""openlibrary"": ""1936-08-19"", ""wikidata"": ""1936-08-19"", ""wikipedia"": ""1936-08-18""}",2,2026-12-20T20:49:00.141574+00:00
+f200c157-c08f-4a68-b70c-5e6d5d7769b3,Ferdowsi,birth_year,majority_resolved,940,"{""openlibrary"": 1019, ""wikidata"": 940, ""wikipedia"": 940}",2,2026-12-20T20:49:00.141574+00:00
+f200c157-c08f-4a68-b70c-5e6d5d7769b3,Ferdowsi,death_year,conflict_tie,,"{""openlibrary"": 940, ""wikidata"": 1020, ""wikipedia"": 1025}",3,2026-12-20T20:49:00.141574+00:00
+f200c157-c08f-4a68-b70c-5e6d5d7769b3,Ferdowsi,nationality,conflict_tie,,"{""wikidata"": ""Samanid Empire"", ""wikipedia"": ""Iran""}",2,2026-12-20T20:49:00.141574+00:00
+c2ee2855-eab2-4b37-acf1-c0ad4f32656f,Fernán Caballero,nationality,conflict_tie,,"{""wikidata"": ""Spain"", ""wikipedia"": ""Germany""}",2,2026-12-20T20:49:00.141574+00:00
+c41a0c17-c593-4897-857c-3f754cbb7a6d,Forugh Farrokhzad,death_date,conflict_tie,,"{""wikidata"": ""1967-02-13"", ""wikipedia"": ""1967-02-14""}",2,2026-12-20T20:49:00.141574+00:00
+c41a0c17-c593-4897-857c-3f754cbb7a6d,Forugh Farrokhzad,nationality,conflict_tie,,"{""wikidata"": ""Pahlavi Iran"", ""wikipedia"": ""Iran""}",2,2026-12-20T20:49:00.141574+00:00
+bd94e6a0-1703-4681-b74f-906c5a33e929,Francisco Quevedo,birth_year,majority_resolved,1580,"{""openlibrary"": 1580, ""wikidata"": 1584, ""wikipedia"": 1580}",2,2026-12-20T20:49:00.141574+00:00
+ed0244ed-2d8e-412a-b275-f97d3a474b57,Franz Kafka,nationality,conflict_tie,,"{""wikidata"": ""Cisleithania"", ""wikipedia"": ""Austria""}",2,2026-12-20T20:49:00.141574+00:00
+5fd5789d-d0b2-4061-b21e-5d49de64bc2a,Friedrich Schiller,nationality,conflict_tie,,"{""wikidata"": ""Duchy of Württemberg"", ""wikipedia"": ""Germany""}",2,2026-12-20T20:49:00.141574+00:00
+47b242bf-5412-4379-923a-28181da24044,Fyodor Dostoyevsky,birth_date,majority_resolved,1821-11-11,"{""openlibrary"": ""1821-11-11"", ""wikidata"": ""1821-10-30"", ""wikipedia"": ""1821-11-11""}",2,2026-12-20T20:49:00.141574+00:00
+47b242bf-5412-4379-923a-28181da24044,Fyodor Dostoyevsky,death_date,majority_resolved,1881-02-09,"{""openlibrary"": ""1881-02-09"", ""wikidata"": ""1881-01-28"", ""wikipedia"": ""1881-02-09""}",2,2026-12-20T20:49:00.141574+00:00
+df12aad3-38ce-4a28-a6e6-797a24b5082d,Gabriel García Márquez,birth_year,majority_resolved,1927,"{""openlibrary"": 1927, ""wikidata"": 1927, ""wikipedia"": 1928}",2,2026-12-20T20:49:00.141574+00:00
+df82a297-5ad1-43a7-9153-92ead9d46f81,Ghassan Kanafani,birth_date,majority_resolved,1936-04-08,"{""openlibrary"": ""1936-04-08"", ""wikidata"": ""1936-04-09"", ""wikipedia"": ""1936-04-08""}",2,2026-12-20T20:49:00.141574+00:00
+8820f2b8-5a6b-4c42-8a77-930f39b6a2c9,Giovanni Boccaccio,birth_date,conflict_tie,,"{""openlibrary"": ""1313-07-16"", ""wikipedia"": ""1313-06-16""}",2,2026-12-20T20:49:00.141574+00:00
+8820f2b8-5a6b-4c42-8a77-930f39b6a2c9,Giovanni Boccaccio,nationality,conflict_tie,,"{""wikidata"": ""Republic of Florence"", ""wikipedia"": ""Italy""}",2,2026-12-20T20:49:00.141574+00:00
+0fb054af-29c8-4f2f-a472-7b68217371c3,Guy de Maupassant,death_date,majority_resolved,1893-07-06,"{""openlibrary"": ""1893-03-02"", ""wikidata"": ""1893-07-06"", ""wikipedia"": ""1893-07-06""}",2,2026-12-20T20:49:00.141574+00:00
+f9c054ad-10b0-4ab7-bbdf-62e5ea213711,Günter Grass,nationality,conflict_tie,,"{""wikidata"": ""Free City of Danzig"", ""wikipedia"": ""Germany""}",2,2026-12-20T20:49:00.141574+00:00
+fad4a9d4-4e73-40ea-9520-b964c9e0ce86,Hafez,death_year,conflict_tie,,"{""openlibrary"": 1388, ""wikidata"": 1389, ""wikipedia"": 1390}",3,2026-12-20T20:49:00.141574+00:00
+fad4a9d4-4e73-40ea-9520-b964c9e0ce86,Hafez,nationality,conflict_tie,,"{""wikidata"": ""Muzaffarids of Iran"", ""wikipedia"": ""Iran""}",2,2026-12-20T20:49:00.141574+00:00
+6a7c677d-0eb1-4cb4-8597-bf2422b4fe10,Heinrich Heine,death_date,majority_resolved,1856-02-17,"{""openlibrary"": ""1856-02-07"", ""wikidata"": ""1856-02-17"", ""wikipedia"": ""1856-02-17""}",2,2026-12-20T20:49:00.141574+00:00
+ec85b8f3-01e6-4eb8-b0f8-1e51288fda0c,Heinrich Mann,nationality,conflict_tie,,"{""wikidata"": ""Free and Hanseatic City of Lübeck"", ""wikipedia"": ""Germany""}",2,2026-12-20T20:49:00.141574+00:00
+305ccb72-3c1f-4279-8f03-64917d1ca287,Herodotus,birth_year,majority_resolved,-484,"{""openlibrary"": 484, ""wikidata"": -484, ""wikipedia"": -484}",2,2026-12-20T20:49:00.141574+00:00
+305ccb72-3c1f-4279-8f03-64917d1ca287,Herodotus,death_year,majority_resolved,-425,"{""openlibrary"": -428, ""wikidata"": -425, ""wikipedia"": -425}",2,2026-12-20T20:49:00.141574+00:00
+305ccb72-3c1f-4279-8f03-64917d1ca287,Herodotus,nationality,conflict_tie,,"{""wikidata"": ""Halicarnassus"", ""wikipedia"": ""Greece""}",2,2026-12-20T20:49:00.141574+00:00
+660dd5f4-f1c2-4fba-bbc7-1e57c05408e7,Homer,nationality,conflict_tie,,"{""wikidata"": ""Ionian League"", ""wikipedia"": ""Greece""}",2,2026-12-20T20:49:00.141574+00:00
+3aa7a8ff-ce19-4c54-bd4d-4ef083315a8b,Ildefonso Falcones,birth_year,majority_resolved,1959,"{""openlibrary"": 1959, ""wikidata"": 1959, ""wikipedia"": 1958}",2,2026-12-20T20:49:00.141574+00:00
+70023f78-4c72-4cd6-8998-4ecb4bd7ab0e,Isaac Asimov,nationality,conflict_tie,,"{""wikidata"": ""Russian Socialist Federative Soviet Republic"", ""wikipedia"": ""United States""}",2,2026-12-20T20:49:00.141574+00:00
+84cfd7df-09a8-4ab6-be4c-347f132bef66,Isaac Bashevis Singer,birth_year,conflict_tie,,"{""openlibrary"": 1902, ""wikidata"": 1904, ""wikipedia"": 1903}",3,2026-12-20T20:49:00.141574+00:00
+2cc5e920-3928-49d4-b500-f0a95df7c2cc,Isabel Allende,nationality,conflict_tie,,"{""wikidata"": ""United States"", ""wikipedia"": ""Chile""}",2,2026-12-20T20:49:00.141574+00:00
+c966c606-1db0-4ffb-8308-f66f42930479,Ismat Chughtai,birth_year,majority_resolved,1915,"{""openlibrary"": 1915, ""wikidata"": 1911, ""wikipedia"": 1915}",2,2026-12-20T20:49:00.141574+00:00
+33aeb863-e4cc-41bb-b21a-144597dd4ace,Ivo Andrić,birth_date,conflict_tie,,"{""wikidata"": ""1892-10-10"", ""wikipedia"": ""1892-10-09""}",2,2026-12-20T20:49:00.141574+00:00
+33aeb863-e4cc-41bb-b21a-144597dd4ace,Ivo Andrić,nationality,conflict_tie,,"{""wikidata"": ""Socialist Federal Republic of Yugoslavia"", ""wikipedia"": ""Croatia""}",2,2026-12-20T20:49:00.141574+00:00
+9624522e-cd8e-4122-b3cf-ffd483ec5a01,Jacques Derrida,death_date,majority_resolved,2004-10-09,"{""openlibrary"": ""2004-10-08"", ""wikidata"": ""2004-10-09"", ""wikipedia"": ""2004-10-09""}",2,2026-12-20T20:49:00.141574+00:00
+2170b711-933b-43d8-a786-26d30c662d54,James Baldwin,death_date,conflict_tie,,"{""openlibrary"": ""1987-11-30"", ""wikidata"": ""1987-12-01""}",2,2026-12-20T20:49:00.141574+00:00
+fbec0adb-dda0-42ae-9f22-4dd79a5288ef,Jaroslav Hašek,nationality,conflict_tie,,"{""wikidata"": ""Czechoslovakia"", ""wikipedia"": ""Czech Republic""}",2,2026-12-20T20:49:00.141574+00:00
+178084de-9004-47dc-b6a5-762f2073df35,Jhumpa Lahiri,nationality,conflict_tie,,"{""wikidata"": ""United States"", ""wikipedia"": ""India""}",2,2026-12-20T20:49:00.141574+00:00
+d6407417-9f27-43b4-8ed7-48b0f9bd4830,Jin Yong,birth_date,majority_resolved,1924-02-06,"{""openlibrary"": ""1924-02-06"", ""wikidata"": ""1924-03-10"", ""wikipedia"": ""1924-02-06""}",2,2026-12-20T20:49:00.141574+00:00
+44fb6479-1096-4eaf-a449-36b0a4f9d019,Johann Wolfgang von Goethe,nationality,conflict_tie,,"{""wikidata"": ""Duchy of Saxe-Weimar-Eisenach"", ""wikipedia"": ""Germany""}",2,2026-12-20T20:49:00.141574+00:00
+f320f2ad-4fab-4fa4-8fd5-169001341b53,Jonathan Swift,nationality,conflict_tie,,"{""wikidata"": ""Kingdom of Ireland"", ""wikipedia"": ""Ireland""}",2,2026-12-20T20:49:00.141574+00:00
+29a33b4c-2618-45a6-8f6f-79c24f7e12b7,Joseph Conrad,nationality,conflict_tie,,"{""wikidata"": ""Russian Empire"", ""wikipedia"": ""Poland""}",2,2026-12-20T20:49:00.141574+00:00
+5083be03-8a55-40db-97d3-8a81f72a2de6,Joseph Roth,nationality,conflict_tie,,"{""wikidata"": ""Austria"", ""wikipedia"": ""Hungary""}",2,2026-12-20T20:49:00.141574+00:00
+9534d67f-dbf9-4d83-9c9a-c817b54f163d,José Martí,nationality,conflict_tie,,"{""wikidata"": ""Spain"", ""wikipedia"": ""Cuba""}",2,2026-12-20T20:49:00.141574+00:00
+738b9338-0edd-4390-9335-d7172a0ebd97,José Martínez Ruiz,death_date,conflict_tie,,"{""wikidata"": ""1967-03-03"", ""wikipedia"": ""1967-03-02""}",2,2026-12-20T20:49:00.141574+00:00
+768453d6-5b84-41e9-96cd-c433da270a1f,José Rizal,nationality,conflict_tie,,"{""wikidata"": ""Captaincy General of the Philippines"", ""wikipedia"": ""China""}",2,2026-12-20T20:49:00.141574+00:00
+139ffe3e-cbfd-43c4-a542-86d4ae79447a,Juan Carlos Onetti,death_year,majority_resolved,1994,"{""openlibrary"": 1948, ""wikidata"": 1994, ""wikipedia"": 1994}",2,2026-12-20T20:49:00.141574+00:00
+3c01bff9-d4e7-4a96-87be-b834ad4413ca,Juan Goytisolo,birth_date,conflict_tie,,"{""wikidata"": ""1931-01-05"", ""wikipedia"": ""1931-01-06""}",2,2026-12-20T20:49:00.141574+00:00
+8fa5a08e-de5e-4e52-85a5-0a15e3c9f6ae,Juan Ruiz,nationality,conflict_tie,,"{""wikidata"": ""Crown of Castile"", ""wikipedia"": ""Spain""}",2,2026-12-20T20:49:00.141574+00:00
+bc069bf3-dd8c-4f3d-a9c1-4b07f95937f8,Juan Ruiz de Alarcón,birth_year,majority_resolved,1581,"{""openlibrary"": 1580, ""wikidata"": 1581, ""wikipedia"": 1581}",2,2026-12-20T20:49:00.141574+00:00
+e7643d40-71ce-4bc6-8755-f1c1046f598c,Julio Cortázar,nationality,conflict_tie,,"{""wikidata"": ""Mexico"", ""wikipedia"": ""Argentina""}",2,2026-12-20T20:49:00.141574+00:00
+5734e1ad-35b2-4078-972d-054fc2cdcb68,Jung Chang,nationality,conflict_tie,,"{""wikidata"": ""United Kingdom"", ""wikipedia"": ""China""}",2,2026-12-20T20:49:00.141574+00:00
+20031e8c-6c2c-40f1-be47-f4bbdb80a673,Kahlil Gibran,nationality,conflict_tie,,"{""wikidata"": ""Ottoman Empire"", ""wikipedia"": ""Lebanon""}",2,2026-12-20T20:49:00.141574+00:00
+d03a74e5-c2bb-49ea-abc0-5c930090e01e,Karel Čapek,nationality,conflict_tie,,"{""wikidata"": ""Cisleithania"", ""wikipedia"": ""Czech Republic""}",2,2026-12-20T20:49:00.141574+00:00
+20b906cb-e364-42ab-bba8-79d70ef01690,Kazuo Ishiguro,nationality,conflict_tie,,"{""wikidata"": ""United Kingdom"", ""wikipedia"": ""Japan""}",2,2026-12-20T20:49:00.141574+00:00
+e5ba673a-5dc2-43ca-bf9c-35cf04a6372d,Langston Hughes,birth_year,majority_resolved,1901,"{""openlibrary"": 1902, ""wikidata"": 1901, ""wikipedia"": 1901}",2,2026-12-20T20:49:00.141574+00:00
+0feafd5f-2bca-400f-93ba-617bd516e536,Laozi,birth_year,conflict_tie,,"{""openlibrary"": -604, ""wikidata"": -579}",2,2026-12-20T20:49:00.141574+00:00
+0feafd5f-2bca-400f-93ba-617bd516e536,Laozi,nationality,conflict_tie,,"{""wikidata"": ""Zhou dynasty"", ""wikipedia"": ""China""}",2,2026-12-20T20:49:00.141574+00:00
+3da8de82-8af2-4c70-96f4-75b4c15ee9b2,Laurence Sterne,nationality,conflict_tie,,"{""wikidata"": ""Kingdom of Great Britain"", ""wikipedia"": ""Ireland""}",2,2026-12-20T20:49:00.141574+00:00
+fc2a269b-c414-4237-8426-67cb8ccb8aca,Leila Aboulela,nationality,conflict_tie,,"{""wikidata"": ""Sudan"", ""wikipedia"": ""Egypt""}",2,2026-12-20T20:49:00.141574+00:00
+a561bd0b-c043-4843-95ca-74ad22a0d262,Leo Tolstoy,birth_date,majority_resolved,1828-09-09,"{""openlibrary"": ""1828-09-09"", ""wikidata"": ""1828-08-28"", ""wikipedia"": ""1828-09-09""}",2,2026-12-20T20:49:00.141574+00:00
+a561bd0b-c043-4843-95ca-74ad22a0d262,Leo Tolstoy,death_date,majority_resolved,1910-11-20,"{""openlibrary"": ""1910-11-20"", ""wikidata"": ""1910-11-07"", ""wikipedia"": ""1910-11-20""}",2,2026-12-20T20:49:00.141574+00:00
+1788b6f6-376a-4948-8aa9-918494b4736f,Ma Jian,nationality,conflict_tie,,"{""wikidata"": ""United Kingdom"", ""wikipedia"": ""China""}",2,2026-12-20T20:49:00.141574+00:00
+4ce02519-658a-4ded-a6e9-22a2b9ce2228,Manuel Machado,nationality,conflict_tie,,"{""wikidata"": ""Mexico"", ""wikipedia"": ""Spain""}",2,2026-12-20T20:49:00.141574+00:00
+aa0bca6b-5332-45b7-a8a1-20e23654bad7,Manuel Rivas,birth_date,majority_resolved,1957-10-26,"{""openlibrary"": ""1957-10-26"", ""wikidata"": ""1957-10-26"", ""wikipedia"": ""1957-10-24""}",2,2026-12-20T20:49:00.141574+00:00
+e2f849c1-1ee2-4b26-8460-15435557da2f,Manuel Vázquez Montalbán,birth_date,majority_resolved,1939-06-14,"{""openlibrary"": ""1939-07-27"", ""wikidata"": ""1939-06-14"", ""wikipedia"": ""1939-06-14""}",2,2026-12-20T20:49:00.141574+00:00
+e070cd41-4fd8-416a-a741-17d8c19fda69,Marguerite Duras,birth_year,majority_resolved,1914,"{""openlibrary"": 1914, ""wikidata"": 1911, ""wikipedia"": 1914}",2,2026-12-20T20:49:00.141574+00:00
+3826660a-a601-4163-a0de-93e0d232e069,Marjane Satrapi,birth_date,majority_resolved,1969-09-21,"{""openlibrary"": ""1969-11-22"", ""wikidata"": ""1969-09-21"", ""wikipedia"": ""1969-09-21""}",2,2026-12-20T20:49:00.141574+00:00
+3826660a-a601-4163-a0de-93e0d232e069,Marjane Satrapi,death_date,majority_resolved,2026-06-03,"{""openlibrary"": ""2026-06-04"", ""wikidata"": ""2026-06-03"", ""wikipedia"": ""2026-06-03""}",2,2026-12-20T20:49:00.141574+00:00
+b2997cb0-28f1-411e-9652-4719b28e2107,Max Aub,nationality,conflict_tie,,"{""wikidata"": ""Spain"", ""wikipedia"": ""Mexico""}",2,2026-12-20T20:49:00.141574+00:00
+cc958021-3986-4035-82b0-825d98902b1b,Maxim Gorky,birth_date,conflict_tie,,"{""wikidata"": ""1868-03-16"", ""wikipedia"": ""1868-03-28""}",2,2026-12-20T20:49:00.141574+00:00
+406bbb7e-2119-4a01-89b3-149180d3a8d7,Maxine Hong Kingston,nationality,conflict_tie,,"{""wikidata"": ""United States"", ""wikipedia"": ""China""}",2,2026-12-20T20:49:00.141574+00:00
+b77b62e2-6d9b-46b4-b087-e84d06eaf684,Michael Ende,birth_year,majority_resolved,1929,"{""openlibrary"": 1929, ""wikidata"": 1932, ""wikipedia"": 1929}",2,2026-12-20T20:49:00.141574+00:00
+643ce5f1-e6aa-41df-aa15-832d686a84af,Miguel de Cervantes,death_date,conflict_tie,,"{""openlibrary"": ""1616-04-23"", ""wikidata"": ""1616-04-22""}",2,2026-12-20T20:49:00.141574+00:00
+643ce5f1-e6aa-41df-aa15-832d686a84af,Miguel de Cervantes,nationality,conflict_tie,,"{""wikidata"": ""Crown of Castile"", ""wikipedia"": ""Spain""}",2,2026-12-20T20:49:00.141574+00:00
+4e1ddb8a-309a-4a53-b9a8-0298a62bdc6f,Milan Kundera,nationality,conflict_tie,,"{""wikidata"": ""France"", ""wikipedia"": ""Czech Republic""}",2,2026-12-20T20:49:00.141574+00:00
+144be4b6-914b-45d0-9844-8e6600ba0e1d,Mo Yan,birth_date,conflict_tie,,"{""wikidata"": ""1955-02-17"", ""wikipedia"": ""1955-03-05""}",2,2026-12-20T20:49:00.141574+00:00
+7344f92a-0172-494e-bb83-8cee134fefdd,Mohsin Hamid,nationality,conflict_tie,,"{""wikidata"": ""Pakistan"", ""wikipedia"": ""United Kingdom""}",2,2026-12-20T20:49:00.141574+00:00
+15f27828-81d5-46d6-a7ae-d33f14961a5b,Murasaki Shikibu,birth_year,majority_resolved,973,"{""openlibrary"": 973, ""wikidata"": 970, ""wikipedia"": 973}",2,2026-12-20T20:49:00.141574+00:00
+15f27828-81d5-46d6-a7ae-d33f14961a5b,Murasaki Shikibu,death_year,majority_resolved,1014,"{""openlibrary"": 1014, ""wikidata"": 1100, ""wikipedia"": 1014}",2,2026-12-20T20:49:00.141574+00:00
+61b3d3fc-2aee-4aa3-881f-c3ebd24d0fb7,Naguib Mahfouz,nationality,conflict_tie,,"{""wikidata"": ""Khedivate of Egypt"", ""wikipedia"": ""Egypt""}",2,2026-12-20T20:49:00.141574+00:00
+5a088b36-aac9-4eb5-8588-798919cc9416,Nassim Nicholas Taleb,birth_date,majority_resolved,1960-09-12,"{""openlibrary"": ""1960-09-11"", ""wikidata"": ""1960-09-12"", ""wikipedia"": ""1960-09-12""}",2,2026-12-20T20:49:00.141574+00:00
+6bddeaaf-4d3f-45f7-8b48-f0dc640cb3f5,Nguyễn Du,birth_year,majority_resolved,1766,"{""openlibrary"": 1765, ""wikidata"": 1766, ""wikipedia"": 1766}",2,2026-12-20T20:49:00.141574+00:00
+6bddeaaf-4d3f-45f7-8b48-f0dc640cb3f5,Nguyễn Du,death_date,conflict_tie,,"{""wikidata"": ""1820-08-10"", ""wikipedia"": ""1820-09-16""}",2,2026-12-20T20:49:00.141574+00:00
+6b701155-c98a-4223-90de-1cb2675b9e02,Niccolò Machiavelli,nationality,conflict_tie,,"{""wikidata"": ""Republic of Florence"", ""wikipedia"": ""Italy""}",2,2026-12-20T20:49:00.141574+00:00
+21eeb20d-ad02-44e4-97c2-e1655a0a4442,Nikos Kazantzakis,birth_date,majority_resolved,1883-02-18,"{""openlibrary"": ""1883-02-18"", ""wikidata"": ""1883-02-18"", ""wikipedia"": ""1883-03-02""}",2,2026-12-20T20:49:00.141574+00:00
+cf5f76ef-18bc-42c6-b2bb-6a40a18082b6,Novalis,nationality,conflict_tie,,"{""wikidata"": ""Electorate of Saxony"", ""wikipedia"": ""Germany""}",2,2026-12-20T20:49:00.141574+00:00
+9372c703-4a4d-4e7d-ae9c-1bbd1c79ec17,Nâzım Hikmet,birth_date,conflict_tie,,"{""wikidata"": ""1902-01-15"", ""wikipedia"": ""1902-01-17""}",2,2026-12-20T20:49:00.141574+00:00
+ff111922-4b67-43df-9c3c-7c3c1d53a303,Omar Khayyám,nationality,conflict_tie,,"{""wikidata"": ""Seljuk Empire"", ""wikipedia"": ""Iran""}",2,2026-12-20T20:49:00.141574+00:00
+3a852e60-103c-4dcd-8f91-48c3db5a1456,Oscar Wilde,nationality,conflict_tie,,"{""wikidata"": ""United Kingdom of Great Britain and Ireland"", ""wikipedia"": ""Ireland""}",2,2026-12-20T20:49:00.141574+00:00
+28879138-d6ce-47b5-9dc3-bd3ab946f52e,Ovid,death_year,conflict_tie,,"{""openlibrary"": 18, ""wikidata"": 17}",2,2026-12-20T20:49:00.141574+00:00
+b09cf2db-299c-41a1-b0f4-4384f5f59e27,Petrarch,nationality,conflict_tie,,"{""wikidata"": ""Republic of Florence"", ""wikipedia"": ""Italy""}",2,2026-12-20T20:49:00.141574+00:00
+e243eaba-2bc4-4b1b-9a48-dab3915bd26c,Plato,birth_year,majority_resolved,-428,"{""openlibrary"": -427, ""wikidata"": -428, ""wikipedia"": -428}",2,2026-12-20T20:49:00.141574+00:00
+e243eaba-2bc4-4b1b-9a48-dab3915bd26c,Plato,death_year,majority_resolved,-347,"{""openlibrary"": -347, ""wikidata"": -348, ""wikipedia"": -347}",2,2026-12-20T20:49:00.141574+00:00
+e243eaba-2bc4-4b1b-9a48-dab3915bd26c,Plato,nationality,conflict_tie,,"{""wikidata"": ""Classical Athens"", ""wikipedia"": ""Greece""}",2,2026-12-20T20:49:00.141574+00:00
+61a22bf3-e9df-4bae-b24c-c541a2b25f3b,Plutarch,birth_year,conflict_tie,,"{""wikidata"": 40, ""wikipedia"": 46}",2,2026-12-20T20:49:00.141574+00:00
+61a22bf3-e9df-4bae-b24c-c541a2b25f3b,Plutarch,nationality,conflict_tie,,"{""wikidata"": ""Ancient Rome"", ""wikipedia"": ""Greece""}",2,2026-12-20T20:49:00.141574+00:00
+e01a7f15-9b5b-493f-b817-f33f6323f519,Qiu Xiaolong,nationality,conflict_tie,,"{""wikidata"": ""People's Republic of China"", ""wikipedia"": ""United States""}",2,2026-12-20T20:49:00.141574+00:00
+67204f20-43ee-46bb-9b2b-6718b67ce8d7,Rainer Maria Rilke,nationality,conflict_tie,,"{""wikidata"": ""Cisleithania"", ""wikipedia"": ""Austria""}",2,2026-12-20T20:49:00.141574+00:00
+6460341b-7234-4bf3-9b8e-7826d3e5add7,Ralph Ellison,birth_year,majority_resolved,1914,"{""openlibrary"": 1914, ""wikidata"": 1914, ""wikipedia"": 1913}",2,2026-12-20T20:49:00.141574+00:00
+d1863506-63a6-4018-affd-5b78be0f75dc,Ramon Llull,nationality,conflict_tie,,"{""wikidata"": ""Kingdom of Majorca"", ""wikipedia"": ""Spain""}",2,2026-12-20T20:49:00.141574+00:00
+2c247fa9-9f37-4e79-bdb3-c49710c9d0c6,Ricardo Güiraldes,birth_date,majority_resolved,1886-02-13,"{""openlibrary"": ""1886-01-13"", ""wikidata"": ""1886-02-13"", ""wikipedia"": ""1886-02-13""}",2,2026-12-20T20:49:00.141574+00:00
+19ceb07c-1f3f-4a2c-8a11-df38db0507be,Roald Dahl,nationality,conflict_tie,,"{""wikidata"": ""Norway"", ""wikipedia"": ""United Kingdom""}",2,2026-12-20T20:49:00.141574+00:00
+892c2801-3375-4824-a6f1-643af7ad0148,Roberto Arlt,birth_date,majority_resolved,1900-04-26,"{""openlibrary"": ""1900-04-26"", ""wikidata"": ""1900-04-26"", ""wikipedia"": ""1900-04-02""}",2,2026-12-20T20:49:00.141574+00:00
+04c9f276-317d-4646-a9d9-400bae36dc6d,Rohinton Mistry,nationality,conflict_tie,,"{""wikidata"": ""Canada"", ""wikipedia"": ""India""}",2,2026-12-20T20:49:00.141574+00:00
+d646f403-a196-4b7d-a35e-3eb5d98bff38,Romain Gary,birth_date,majority_resolved,1914-05-21,"{""openlibrary"": ""1914-05-08"", ""wikidata"": ""1914-05-21"", ""wikipedia"": ""1914-05-21""}",2,2026-12-20T20:49:00.141574+00:00
+6f3da781-be13-4e49-9cd6-c46070322f80,Rosalía de Castro,death_date,conflict_tie,,"{""wikidata"": ""1885-07-22"", ""wikipedia"": ""1885-07-15""}",2,2026-12-20T20:49:00.141574+00:00
+7e8eb50a-dfe7-4b26-b5bf-8915dec1fc19,Saadat Hasan Manto,nationality,conflict_tie,,"{""wikidata"": ""British Raj"", ""wikipedia"": ""Pakistan""}",2,2026-12-20T20:49:00.141574+00:00
+9431c027-44a8-4748-bae2-bd59832a1638,Sabahattin Ali,birth_year,majority_resolved,1907,"{""openlibrary"": 1906, ""wikidata"": 1907, ""wikipedia"": 1907}",2,2026-12-20T20:49:00.141574+00:00
+0e829c76-2ef1-42df-bd74-2f287cff2a1c,Sadegh Hedayat,death_date,conflict_tie,,"{""wikidata"": ""1951-04-04"", ""wikipedia"": ""1951-04-09""}",2,2026-12-20T20:49:00.141574+00:00
+eeede471-6493-4b6e-b3a7-09f4d12a2f63,Saki,death_date,conflict_tie,,"{""wikidata"": ""1916-11-13"", ""wikipedia"": ""1916-11-14""}",2,2026-12-20T20:49:00.141574+00:00
+6096a326-121a-44cf-8ad2-e6321c933a79,Salman Rushdie,nationality,conflict_tie,,"{""wikidata"": ""United Kingdom"", ""wikipedia"": ""India""}",2,2026-12-20T20:49:00.141574+00:00
+81f22f01-2c9e-401b-a00d-637f9863836c,Sappho,birth_year,conflict_tie,,"{""openlibrary"": -640, ""wikidata"": -650, ""wikipedia"": -630}",3,2026-12-20T20:49:00.141574+00:00
+81f22f01-2c9e-401b-a00d-637f9863836c,Sappho,nationality,conflict_tie,,"{""wikidata"": ""Mytilene"", ""wikipedia"": ""Greece""}",2,2026-12-20T20:49:00.141574+00:00
+f1e4e0bb-e9b3-4a5e-8ec7-16e5e8a1a89e,Sei Shōnagon,birth_year,majority_resolved,966,"{""openlibrary"": 967, ""wikidata"": 966, ""wikipedia"": 966}",2,2026-12-20T20:49:00.141574+00:00
+f1e4e0bb-e9b3-4a5e-8ec7-16e5e8a1a89e,Sei Shōnagon,death_year,conflict_tie,,"{""wikidata"": 1025, ""wikipedia"": 1017}",2,2026-12-20T20:49:00.141574+00:00
+695f07bb-1387-4fe0-af7c-da1ab6fa24f2,Shamini Flint,nationality,conflict_tie,,"{""wikidata"": ""Malaysia"", ""wikipedia"": ""India""}",2,2026-12-20T20:49:00.141574+00:00
+4be520fb-9c46-4df9-847d-b814750bb748,Shmuel Yosef Agnon,birth_year,majority_resolved,1887,"{""openlibrary"": 1887, ""wikidata"": 1887, ""wikipedia"": 1888}",2,2026-12-20T20:49:00.141574+00:00
+4be520fb-9c46-4df9-847d-b814750bb748,Shmuel Yosef Agnon,nationality,conflict_tie,,"{""wikidata"": ""German Empire"", ""wikipedia"": ""Israel""}",2,2026-12-20T20:49:00.141574+00:00
+5cd875ea-7a4c-4174-8ba9-a9f3acffd7c2,Sholem Aleichem,birth_date,conflict_tie,,"{""openlibrary"": ""1859-03-05"", ""wikidata"": ""1859-02-18"", ""wikipedia"": ""1859-03-02""}",3,2026-12-20T20:49:00.141574+00:00
+2a1d4951-aaf5-40a8-b1cb-e1701f42e346,Sophocles,nationality,conflict_tie,,"{""wikidata"": ""Classical Athens"", ""wikipedia"": ""Greece""}",2,2026-12-20T20:49:00.141574+00:00
+ebd7f081-e5a1-4875-b68f-552409a171fd,Sor Juana Inés,birth_year,majority_resolved,1651,"{""openlibrary"": 1651, ""wikidata"": 1651, ""wikipedia"": 1648}",2,2026-12-20T20:49:00.141574+00:00
+ebd7f081-e5a1-4875-b68f-552409a171fd,Sor Juana Inés,nationality,conflict_tie,,"{""wikidata"": ""Spanish Empire"", ""wikipedia"": ""Mexico""}",2,2026-12-20T20:49:00.141574+00:00
+bb9dcaab-c10b-4e72-bb39-4907f22ea8e0,Stefan Zweig,nationality,conflict_tie,,"{""wikidata"": ""Cisleithania"", ""wikipedia"": ""Austria""}",2,2026-12-20T20:49:00.141574+00:00
+95b0e3bc-a4db-4a05-a28d-31b4a8de620e,Steven Pinker,nationality,conflict_tie,,"{""wikidata"": ""United States"", ""wikipedia"": ""Canada""}",2,2026-12-20T20:49:00.141574+00:00
+bfa805e1-dc97-430e-a77d-7f29cbc65ffd,Sun Tzu,nationality,conflict_tie,,"{""wikidata"": ""Qi"", ""wikipedia"": ""China""}",2,2026-12-20T20:49:00.141574+00:00
+651b2eb7-2df7-4fee-90a6-d09770fc334a,Tan Twan Eng,nationality,conflict_tie,,"{""wikidata"": ""Malaysia"", ""wikipedia"": ""China""}",2,2026-12-20T20:49:00.141574+00:00
+fa4b042f-998e-4606-88e9-6bf7fcb705f5,Tash Aw,nationality,conflict_tie,,"{""wikidata"": ""Malaysia"", ""wikipedia"": ""United Kingdom""}",2,2026-12-20T20:49:00.141574+00:00
+f8bfbe79-9fe2-4ddc-b0f8-0befb1a755dc,Terenci Moix,birth_year,majority_resolved,1942,"{""openlibrary"": 1943, ""wikidata"": 1942, ""wikipedia"": 1942}",2,2026-12-20T20:49:00.141574+00:00
+bbb74315-9a2b-4f0f-be64-4ad170750a01,Thomas Mann,nationality,conflict_tie,,"{""wikidata"": ""German Reich"", ""wikipedia"": ""Germany""}",2,2026-12-20T20:49:00.141574+00:00
+f8642460-b937-4f4f-a447-cecddb80ae9e,Thucydides,death_year,conflict_tie,,"{""wikidata"": -395, ""wikipedia"": -400}",2,2026-12-20T20:49:00.141574+00:00
+f8642460-b937-4f4f-a447-cecddb80ae9e,Thucydides,nationality,conflict_tie,,"{""wikidata"": ""Classical Athens"", ""wikipedia"": ""Greece""}",2,2026-12-20T20:49:00.141574+00:00
+1f767d31-8867-40ae-8788-b2b29c9926b2,Tirso de Molina,birth_year,conflict_tie,,"{""openlibrary"": 1571, ""wikidata"": 1583, ""wikipedia"": 1579}",3,2026-12-20T20:49:00.141574+00:00
+1f767d31-8867-40ae-8788-b2b29c9926b2,Tirso de Molina,death_date,conflict_tie,,"{""wikidata"": ""1648-03-12"", ""wikipedia"": ""1648-02-20""}",2,2026-12-20T20:49:00.141574+00:00
+55cb1260-a944-49db-84f2-42bff2e58638,Tom Wolfe,birth_year,majority_resolved,1930,"{""openlibrary"": 1931, ""wikidata"": 1930, ""wikipedia"": 1930}",2,2026-12-20T20:49:00.141574+00:00
+5c0be2ec-d168-484d-a904-296d020a5523,Tove Jansson,nationality,conflict_tie,,"{""wikidata"": ""Finland"", ""wikipedia"": ""Sweden""}",2,2026-12-20T20:49:00.141574+00:00
+bc62ff0e-c1e6-42dd-b81a-fbe04e01545f,Tsitsi Dangarembga,birth_date,conflict_tie,,"{""wikidata"": ""1959-02-14"", ""wikipedia"": ""1959-02-04""}",2,2026-12-20T20:49:00.141574+00:00
+eea4d357-bb3c-4708-b05d-7cb035a01bb5,Viet Thanh Nguyen,nationality,conflict_tie,,"{""wikidata"": ""United States"", ""wikipedia"": ""Vietnam""}",2,2026-12-20T20:49:00.141574+00:00
+3cf7405b-ddc1-4ca1-9eb0-a9df38933930,William Shakespeare,birth_date,conflict_tie,,"{""openlibrary"": ""1564-04-20"", ""wikipedia"": ""1564-04-23""}",2,2026-12-20T20:49:00.141574+00:00
+bd4a07d8-2773-48b7-a5eb-c6a828716ea5,Witold Gombrowicz,nationality,conflict_tie,,"{""wikidata"": ""Congress Poland"", ""wikipedia"": ""Poland""}",2,2026-12-20T20:49:00.141574+00:00
+1d75c0fb-d414-4a61-9964-cabc25f1e6cd,Yaa Gyasi,nationality,conflict_tie,,"{""wikidata"": ""Ghana"", ""wikipedia"": ""United States""}",2,2026-12-20T20:49:00.141574+00:00
+fe75b20d-bdea-419c-a1ed-bcc9788c920f,Émile Zola,death_date,majority_resolved,1902-09-29,"{""openlibrary"": ""1902-09-28"", ""wikidata"": ""1902-09-29"", ""wikipedia"": ""1902-09-29""}",2,2026-12-20T20:49:00.141574+00:00
+ccc3cc22-f070-4699-b16a-35bc09270518,アダム・ミツキェヴィチ,nationality,conflict_tie,,"{""wikidata"": ""Russian Empire"", ""wikipedia"": ""Poland""}",2,2026-12-20T20:49:00.141574+00:00
