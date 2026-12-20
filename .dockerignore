@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.cache
+data/processed/*.parquet
+data/processed/*.csv
+data/processed/*.sql
+.env
