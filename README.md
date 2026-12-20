@@ -105,7 +105,20 @@ docker compose up -d --wait postgres
 docker compose exec -T postgres pg_restore -U hamelyn -d hamelyn_authors --clean --if-exists --no-owner < data/processed/authors_postgres.dump
 ```
 
-### 5. Local Python (without Docker)
+### 5. Inspect Data Locally (Technical Web Dashboard)
+
+Zero-dependency local inspection console for browsing all 553 canonical authors, per-field provenance, 3-source conflicts, upstream seed mentions, aliases, and `extra_data` JSONB lineage. Automatically connects to live PostgreSQL when running, or falls back directly to `data/processed/`:
+
+```bash
+# Instant local run (stdlib Python, no Docker required):
+python -m src.dashboard
+# -> open http://127.0.0.1:8000
+
+# Or via Docker (connected to live Postgres):
+docker compose --profile dashboard up dashboard
+```
+
+### 6. Local Python (without Docker)
 
 ```bash
 python -m venv .venv
@@ -147,6 +160,8 @@ python -m unittest discover -s tests -v
 |   |-- reconcile.py              # 3-source majority voting, tie->NULL, precision-aware dates
 |   |-- storage.py                # Postgres ACID repository (advisory locks & ID conflict guard)
 |   |-- export.py                 # Parquet, CSV, conflict audit & DQ report exporters
+|   |-- dashboard.py              # stdlib HTTP + JSON server for technical data inspection
+|   |-- dashboard_static/         # zero-CDN single-page technical inspection UI
 |   `-- main.py                   # CLI pipeline entrypoint
 |-- tests/                        # 86 unit tests + 7 live PostgreSQL DQ integration tests
 |-- data/
