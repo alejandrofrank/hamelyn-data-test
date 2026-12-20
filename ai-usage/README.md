@@ -1,25 +1,39 @@
 # AI Usage Log
 
-Hamelyn allows AI tools. If used, this folder should show how they were used, what was validated, and which decisions were yours.
+Hamelyn allows AI tools. This log documents how AI was used during the test, which architectural and scoping decisions were mine, and how generated code and outputs were validated.
 
-Do not include keys, tokens, passwords or any sensitive information. Remove them before committing.
+No keys, tokens, passwords, or sensitive information are included.
 
 ## Summary
-- Tools used:
-- Parts of the work where AI helped:
-- Parts done without AI:
+- **Tools used:** Antigravity (Gemini coding assistant) with parallel `git worktree` subagents.
+- **Parts of the work where AI helped:** Drafting interactive architecture/DWH blueprint diagrams, live-probing public API endpoints, implementing modular Python/SQL/Docker code across isolated feature branches, writing unit and live PostgreSQL DQ integration tests, and summarizing real pipeline outputs.
+- **Parts driven directly by my decisions & review:** Overall system scoping and pragmatic complexity budget, PostgreSQL selection, "no single ground truth / lineage-first" modeling philosophy, structured core + unstructured `extra_data` box split, focus on incremental entity resolution across aliases (the ongoing multi-scraper scenario), optional toggleable Redis singleflight seam, persisting `authors_enriched` physically (instead of an ephemeral view) to support paid LLM enrichment (`gemini-N.n`) without double-spending, expanding to 3 sources so majority voting is genuinely implemented, git worktree / feature-branch workflow, and reviewing/auditing data-quality results.
 
 ## Log
 
 | # | Tool | What I asked (prompt or summary) | What it produced | What I validated or changed | My decision |
 |---|---|---|---|---|---|
-| 1 | | | | | |
+| 1 | Antigravity (Gemini) | Inspect the repo and assignment, ask clarifying questions, then give input on output DB/DWH and architecture. | Summary of seed traps and defense topics, plus DuckDB vs. PostgreSQL trade-offs and an initial Bronze/Silver/Gold schema proposal. | Pushed back on the initial Medallion table duplication ("not sold on that DWH table architecture") and clarified that we shouldn't invent a single ground truth — keep lineage cleanly and focus on incremental entity resolution with `aliases[]` and a flexible extra box. | Chose **PostgreSQL**, Dockerized reproducibility, lineage-first modeling, fixed columns + unstructured JSONB box, and incremental alias deduplication. |
+| 2 | Antigravity (Gemini) | Asked whether an optional Redis layer makes sense for 600+ scraper concurrency/race conditions, requested interactive technical & DWH visual graphs stored in the repo, and spotted that the per-author API call looked buried in the first diagram. | Two interactive HTML blueprints saved in `docs/diagrams/` (`architecture_blueprint.html`, `dwh_model_blueprint.html`), revised Data Vault–inspired Hub + Link + Append-Only Satellite schema, and same-key vs. cross-alias race walkthrough. | Verified the ingestion/extraction arrow flow after flagging the missing explicit per-author API call, and challenged keeping `v_authors_enriched` as a view when future paid AI calls (`gemini-N.n`) cost money. | Kept **Redis as a clean opt-in toggle** (`REDIS_ENABLED=false` default, `--profile redis`) backed by PostgreSQL ACID `author_external_ids` PK locks; promoted **`authors_enriched` to a physical persisted table** with `source_hashes_used` & `enriched_by` tracking. |
+| 3 | Antigravity (Gemini) | Asked how to store conflicting dates (`08-08-1909` vs `07-07-1910`) without guessing truth, then decided to expand to 3 sources so majority voting is actually implemented. | Live endpoint check of Wikidata, Open Library, Wikipedia (EN/ES), VIAF (`403 Forbidden`), and LoC; updated both HTML blueprints with 3-source majority voting (`2/3` wins, true tie → `NULL`, precision-aware date matching). | Confirmed VIAF's `403` failure empirically and accepted Wikipedia EN+ES as the 3rd live source alongside Wikidata and Open Library (noting Wikimedia correlation as a defense point). | Adopted **3 live public sources** (Wikidata + Open Library + Wikipedia) and **"Majority Wins; True Tie → `NULL` + `conflicts` JSONB"**. |
+| 4 | Antigravity (Gemini) | Instructed it to build using parallel `git worktree` feature branches merged into `main` so GitHub preserves feature history. | Built and merged 6 feature branches (`docs/architecture-blueprints`, `feat/postgres-schema-docker`, `feat/normalization-and-coordinator`, `feat/storage-and-reconciliation`, `feat/enrichment-sources`, `feat/entity-resolution-pipeline`) with unit tests. | Verified every branch merged cleanly with `--no-ff`, zero stray files, and 86 passing offline unit tests. | Kept clean modular boundaries and preserved full branch merge history on `main`. |
+| 5 | Antigravity (Gemini) | Executed live 19-author edge-case smoke test, full 650-row Docker + PostgreSQL + Redis run, and live DQ integration tests (`tests/test_dq_integration.py`). | Full populated PostgreSQL DB, compressed dump, Parquet/CSV exports, conflict audit, and DQ report — exposing real-world edge cases during iterative test runs. | Caught and fixed 4 real defects found by live testing: (1) `Tom Wolfe` vs. `Thomas Wolfe` homonym tie-breaking, (2) `Gabo` nickname via Wikidata `P1449`, (3) alias-index pollution from Open Library `alternate_names` & broad `normalized_keys &&` overlap that falsely merged `Tom Wolfe`/`Thomas Wolfe`, `Alexandre Dumas` père/fils, and `Emily`/`Anne Brontë`, and (4) order-dependent batch caching fixed via per-QID entity disk cache. | Enforced authoritative-ID conflict guards in `storage.py`, restricted `normalized_keys` to structured identity properties, and required **93/93 passing tests** (including live Postgres DQ + `--profile redis` offline replay) before finalizing deliverables. |
 
 ## Validation
-- How AI output was checked (tests, manual review against sources, sample checks):
+- **Live API validation:** Tested Wikidata, Open Library, Wikipedia EN/ES, VIAF, and Library of Congress live before coding; discarded VIAF after observing `HTTP 403`.
+- **Automated tests (93 passed, 0 failed):**
+  - 86 unit tests covering normalization (all seed quirks from `docs/ONBOARDING.md`), Redis/NoOp coordinator, disk-cached HTTP retry/backoff, all 3 source parsers, 3-source majority reconciliation, resolver ambiguity rules, and Parquet/CSV export.
+  - 7 live PostgreSQL integration & DQ tests (`tests/test_dq_integration.py`) asserting 650/650 seed traceability, non-person filtering, 20 duplicate/pen-name merges, date/role hints, homonym separation (`Tom Wolfe` ≠ `Thomas Wolfe`), all 6 bare ambiguous surnames guarded, chronological sanity, and conflict view parity.
+- **Manual output inspection:** Audited `data/processed/dq_report.md`, `data/processed/author_conflicts.csv`, and `data/processed/ingest_mentions.csv` row-by-row on tricky cases (`Gabo`, `Gabriela Mistral`, `Dumas 1802-1870`, `Brontë`, `Shelley`, `Machado`, `Ferdowsi`, `Dostoyevsky`, `Cide Hamete Benengeli`), which directly caught the alias-pollution bug fixed prior to final run.
+- **Reproducibility check:** Verified fresh PostgreSQL initialization, full cold run, `--profile redis` (`REDIS_ENABLED=true`) offline replay (`3.46s`, `0` HTTP misses, `553/553` unchanged reconciliations skipped), and compressed `pg_dump -Fc` export.
 
-## Decisions I made myself
--
+## Decisions I Made Myself
+- Treating PostgreSQL as the operational entity registry + persisted DWH store inside Docker rather than overbuilding cloud infra for a 2–3 hour test.
+- Rejecting a flat "single ground truth" schema in favor of an append-only lineage store (`author_source_records`) where every source's assertions remain auditable.
+- Designing around the incremental multi-scraper entity-resolution problem (matching new mentions/aliases to existing entities instead of duplicating authors) with an optional toggleable Redis coordination seam.
+- Storing `authors_enriched` as a **physical persisted table** (not an ephemeral view) so expensive future AI enrichments (`gemini-N.n`) are never recomputed unnecessarily.
+- Expanding from 2 to **3 public sources** so 2-vs-1 majority voting runs on real data rather than remaining theoretical.
+- Structuring development across clean `git worktree` feature branches merged with `--no-ff` for transparent GitHub history.
 
 ## Files
-Add full conversations or exports here if useful, for example `ai-usage/conversation-01.md`.
+- Interactive architecture and DWH blueprints saved for ongoing reference in [docs/diagrams/architecture_blueprint.html](../docs/diagrams/architecture_blueprint.html) and [docs/diagrams/dwh_model_blueprint.html](../docs/diagrams/dwh_model_blueprint.html).
