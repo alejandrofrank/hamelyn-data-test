@@ -1,0 +1,966 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hamelyn Author Enrichment — Architecture &amp; Schema Blueprint</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+    <style id="standalone-theme">
+    :root {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #dbeafe;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0891b2;
+      --chart-3: #7c3aed;
+      --chart-4: #ea580c;
+      --chart-5: #16a34a;
+      --chart-6: #db2777;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #0f172a;
+        --card: #111827;
+        --sidebar: #0f172a;
+        --border: #334155;
+        --card-border: #1e293b;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --code-foreground: #e2e8f0;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #f8fafc;
+        --accent: #1e3a8a;
+        --link: #60a5fa;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-1: #3b82f6;
+        --chart-2: #22d3ee;
+        --chart-3: #a78bfa;
+        --chart-4: #fb923c;
+        --chart-5: #4ade80;
+        --chart-6: #f472b6;
+      }
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+  <style>
+    .node-box {
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.2s ease, filter 0.14s ease;
+    }
+    .node-box:hover {
+      filter: brightness(1.06);
+    }
+    .node-selected rect.node-bg {
+      stroke-width: 2.5px;
+    }
+    .edge-dash {
+      stroke-dasharray: 6 4;
+    }
+    .dimmed {
+      opacity: 0.35;
+    }
+    svg text {
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 min-h-screen">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">
+          Architecture Review Blueprint (v2 — Finalized)
+        </div>
+        <h1 class="text-xl font-semibold tracking-tight mt-0.5">
+          Hamelyn Enriched Authors — System &amp; PostgreSQL Design
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          PostgreSQL + Optional Redis
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          3 Sources: Wikidata • Open Library • Wikipedia
+        </span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1" role="tablist">
+      <button id="tab-arch" onclick="switchTab('arch')" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors">
+        1. System Architecture Graph
+      </button>
+      <button id="tab-schema" onclick="switchTab('schema')" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors">
+        2. PostgreSQL &amp; DWH Schema
+      </button>
+      <button id="tab-race" onclick="switchTab('race')" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors">
+        3. Redis vs. Postgres Concurrency
+      </button>
+    </nav>
+
+    <!-- ================= TAB 1: SYSTEM ARCHITECTURE GRAPH ================= -->
+    <section id="panel-arch" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="redis-toggle" onclick="toggleRedis()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors">
+            <span id="redis-dot" class="w-2.5 h-2.5 rounded-full"></span>
+            <span id="redis-label">REDIS_ENABLED = false (Default Local)</span>
+          </button>
+          <span class="text-xs text-[var(--muted-foreground)]">
+            Click any node to inspect its module, Docker service, and scaling behavior.
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-1);"></span>Core Pipeline</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--warning);"></span>Optional / Toggle</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-2);"></span>3 External Sources</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--success);"></span>Storage &amp; Output</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 overflow-x-auto">
+          <svg id="arch-svg" viewBox="0 0 880 570" class="w-full min-w-[700px] h-auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+              </marker>
+              <marker id="arrow-api" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-2)" />
+              </marker>
+              <marker id="arrow-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)" />
+              </marker>
+              <marker id="arrow-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+              </marker>
+            </defs>
+
+            <!-- Zone Backgrounds -->
+            <rect x="12" y="12" width="188" height="546" rx="10" fill="var(--background)" stroke="var(--card-border)" stroke-dasharray="4 4" />
+            <text x="24" y="34" font-size="12" font-weight="600" fill="var(--muted-foreground)">1. INGESTION &amp; PRE-CLEAN</text>
+
+            <rect x="212" y="12" width="408" height="546" rx="10" fill="var(--background)" stroke="var(--card-border)" stroke-dasharray="4 4" />
+            <text x="224" y="34" font-size="12" font-weight="600" fill="var(--muted-foreground)">2. API EXTRACTION &amp; ENTITY RESOLUTION</text>
+
+            <rect x="632" y="12" width="236" height="546" rx="10" fill="var(--background)" stroke="var(--card-border)" stroke-dasharray="4 4" />
+            <text x="644" y="34" font-size="12" font-weight="600" fill="var(--muted-foreground)">3. STORING &amp; SERVING</text>
+
+            <!-- EDGES -->
+            <line x1="106" y1="126" x2="106" y2="178" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#arrow)" />
+            <path d="M 106 430 L 106 286" stroke="var(--muted-foreground)" stroke-width="1.4" class="edge-dash" marker-end="url(#arrow)" />
+            <path id="edge-direct" d="M 186 230 L 244 230" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arrow)" />
+            <path id="edge-to-redis" d="M 186 208 C 216 208, 216 92, 244 92" fill="none" stroke="var(--warning)" stroke-width="1.8" class="edge-dash" marker-end="url(#arrow-warn)" />
+            <path id="edge-from-redis" d="M 416 130 L 416 176" fill="none" stroke="var(--warning)" stroke-width="1.8" class="edge-dash" marker-end="url(#arrow-warn)" />
+
+            <!-- Resolver <-> API Fetcher -->
+            <line x1="386" y1="286" x2="386" y2="334" stroke="var(--chart-2)" stroke-width="1.8" marker-end="url(#arrow-api)" />
+            <text x="306" y="314" text-anchor="middle" font-size="12" fill="var(--chart-2)">Registry MISS: fetch/author</text>
+            <line x1="446" y1="334" x2="446" y2="286" stroke="var(--chart-2)" stroke-width="1.8" marker-end="url(#arrow-api)" />
+            <text x="526" y="314" text-anchor="middle" font-size="12" fill="var(--chart-2)">3x Raw payloads + IDs</text>
+
+            <!-- Fetcher <-> 3 Sources -->
+            <line x1="322" y1="400" x2="290" y2="444" stroke="var(--chart-2)" stroke-width="1.5" marker-end="url(#arrow-api)" marker-start="url(#arrow-api)" />
+            <line x1="416" y1="400" x2="416" y2="444" stroke="var(--chart-2)" stroke-width="1.5" marker-end="url(#arrow-api)" marker-start="url(#arrow-api)" />
+            <line x1="510" y1="400" x2="542" y2="444" stroke="var(--chart-2)" stroke-width="1.5" marker-end="url(#arrow-api)" marker-start="url(#arrow-api)" />
+
+            <!-- Resolver -> Postgres -->
+            <path d="M 588 230 L 650 230" stroke="var(--success)" stroke-width="2" marker-end="url(#arrow-ok)" />
+            <line x1="750" y1="168" x2="750" y2="198" stroke="var(--success)" stroke-width="1.6" marker-end="url(#arrow-ok)" />
+            <line x1="750" y1="308" x2="750" y2="346" stroke="var(--success)" stroke-width="1.6" marker-end="url(#arrow-ok)" />
+            <line x1="750" y1="436" x2="750" y2="472" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#arrow)" />
+            <path id="edge-pg-redis" d="M 650 108 L 588 92" fill="none" stroke="var(--warning)" stroke-width="1.5" class="edge-dash" marker-end="url(#arrow-warn)" />
+
+            <!-- NODES: ZONE 1 -->
+            <g class="node-box" data-node="seed" onclick="selectNode('seed')">
+              <rect class="node-bg" x="24" y="54" width="162" height="72" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="1.5" />
+              <text x="105" y="80" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">authors_seed.csv</text>
+              <text x="105" y="100" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">649 names + 1 blank</text>
+            </g>
+
+            <g class="node-box" data-node="normalizer" onclick="selectNode('normalizer')">
+              <rect class="node-bg" x="24" y="182" width="162" height="100" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="1.5" />
+              <text x="105" y="207" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Normalizer &amp;</text>
+              <text x="105" y="224" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Batch Pre-Dedup</text>
+              <text x="105" y="245" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">NFC, flip, hints, filter</text>
+              <text x="105" y="264" text-anchor="middle" font-size="12" fill="var(--chart-1)">650 rows → ~600 keys</text>
+            </g>
+
+            <g class="node-box" data-node="scrapers" onclick="selectNode('scrapers')">
+              <rect class="node-bg" x="24" y="434" width="162" height="86" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 3" />
+              <text x="105" y="460" text-anchor="middle" font-size="13" font-weight="600" fill="var(--muted-foreground)">Future Sources</text>
+              <text x="105" y="480" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">600+ Scrapers (X, etc.)</text>
+              <text x="105" y="498" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">+ Paid LLM (gemini-N.n)</text>
+            </g>
+
+            <!-- NODES: ZONE 2 -->
+            <g id="node-redis" class="node-box" data-node="redis" onclick="selectNode('redis')">
+              <rect class="node-bg" x="248" y="54" width="338" height="76" rx="8" fill="var(--card)" stroke="var(--warning)" stroke-width="1.8" stroke-dasharray="5 3" />
+              <text x="417" y="79" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Optional Redis Coordinator</text>
+              <text x="417" y="98" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Hot alias cache + SET NX singleflight lock</text>
+              <text id="redis-badge-svg" x="417" y="117" text-anchor="middle" font-size="12" font-weight="600" fill="var(--warning)">OFF (NoOpCoordinator)</text>
+            </g>
+
+            <g class="node-box" data-node="resolver" onclick="selectNode('resolver')">
+              <rect class="node-bg" x="248" y="180" width="338" height="104" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="1.8" />
+              <text x="417" y="205" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Entity Resolution Engine</text>
+              <text x="417" y="225" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">1. Local alias/key hit → skip APIs (0 calls)</text>
+              <text x="417" y="244" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">2. Miss → extract from 3 public sources</text>
+              <text x="417" y="263" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">3. Cross-ID link + ambiguity guardrail</text>
+            </g>
+
+            <g class="node-box" data-node="cache" onclick="selectNode('cache')">
+              <rect class="node-bg" x="248" y="338" width="338" height="62" rx="8" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.8" />
+              <text x="417" y="363" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Per-Author API Fetcher + Disk Cache</text>
+              <text x="417" y="383" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Rate-limited HTTP • batched fetches • replay cache</text>
+            </g>
+
+            <g class="node-box" data-node="wikidata" onclick="selectNode('wikidata')">
+              <rect class="node-bg" x="226" y="448" width="122" height="84" rx="8" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.5" />
+              <text x="287" y="472" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Wikidata</text>
+              <text x="287" y="492" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Aliases, pen,</text>
+              <text x="287" y="509" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">P648 / VIAF /</text>
+              <text x="287" y="524" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">ISO dates</text>
+            </g>
+
+            <g class="node-box" data-node="openlibrary" onclick="selectNode('openlibrary')">
+              <rect class="node-bg" x="356" y="448" width="122" height="84" rx="8" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.5" />
+              <text x="417" y="472" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Open Library</text>
+              <text x="417" y="492" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Work count,</text>
+              <text x="417" y="509" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">subjects, alt</text>
+              <text x="417" y="524" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">names, dates</text>
+            </g>
+
+            <g class="node-box" data-node="wikipedia" onclick="selectNode('wikipedia')">
+              <rect class="node-bg" x="486" y="448" width="122" height="84" rx="8" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.5" />
+              <text x="547" y="472" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Wikipedia</text>
+              <text x="547" y="492" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">EN + ES bio,</text>
+              <text x="547" y="509" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">birth/death</text>
+              <text x="547" y="524" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">categories</text>
+            </g>
+
+            <!-- NODES: ZONE 3 -->
+            <g class="node-box" data-node="pg_lock" onclick="selectNode('pg_lock')">
+              <rect class="node-bg" x="652" y="74" width="198" height="94" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1.8" />
+              <text x="751" y="99" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Postgres ACID Barrier</text>
+              <text x="751" y="119" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">author_external_ids PK</text>
+              <text x="751" y="137" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">+ pg_advisory_xact_lock</text>
+              <text x="751" y="155" text-anchor="middle" font-size="12" fill="var(--success)">Prevents cross-alias dupes</text>
+            </g>
+
+            <g class="node-box" data-node="pg_tables" onclick="selectNode('pg_tables')">
+              <rect class="node-bg" x="652" y="202" width="198" height="106" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1.8" />
+              <text x="751" y="226" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">PostgreSQL Core (4 Tables)</text>
+              <text x="751" y="246" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">• authors (identity hub)</text>
+              <text x="751" y="263" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">• author_external_ids</text>
+              <text x="751" y="280" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">• author_source_records</text>
+              <text x="751" y="297" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">• ingest_mentions</text>
+            </g>
+
+            <g class="node-box" data-node="pg_serving" onclick="selectNode('pg_serving')">
+              <rect class="node-bg" x="652" y="348" width="198" height="86" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8" />
+              <text x="751" y="372" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Serving Table + Audit Views</text>
+              <text x="751" y="391" text-anchor="middle" font-size="12" fill="var(--primary)">TABLE: authors_enriched</text>
+              <text x="751" y="408" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">(2/3 majority • tie→NULL)</text>
+              <text x="751" y="424" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">VIEWS: conflicts / dq</text>
+            </g>
+
+            <g class="node-box" data-node="exports" onclick="selectNode('exports')">
+              <rect class="node-bg" x="652" y="476" width="198" height="56" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="751" y="499" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">data/processed/ Exports</text>
+              <text x="751" y="518" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Parquet / CSV / DQ report</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside id="node-inspector" class="lg:col-span-4 rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3"></aside>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: POSTGRESQL & DWH SCHEMA ================= -->
+    <section id="panel-schema" class="hidden space-y-4">
+      <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <div class="text-sm font-semibold">Final Schema: 4 Core Lineage Tables + Physical Serving Table + 2 Audit Views</div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Paid LLM calls (gemini-N.n) persist permanently in author_source_records, and authors_enriched is stored physically with input-hash tracking so synthesis never burns money twice.
+          </p>
+        </div>
+        <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] shrink-0">
+          5 Physical Tables • 2 SQL Views
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 overflow-x-auto">
+          <svg viewBox="0 0 680 520" class="w-full min-w-[560px] h-auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="er-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+              </marker>
+            </defs>
+
+            <path d="M 278 96 L 364 96" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#er-arrow)" />
+            <text x="321" y="88" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">N : 0..1</text>
+
+            <path d="M 516 202 L 516 154" stroke="var(--success)" stroke-width="1.8" marker-end="url(#er-arrow)" />
+            <text x="548" y="182" text-anchor="middle" font-size="12" fill="var(--success)">N : 1 (PK Lock)</text>
+
+            <path d="M 290 250 C 330 250, 330 128, 364 128" fill="none" stroke="var(--chart-1)" stroke-width="1.8" marker-end="url(#er-arrow)" />
+            <text x="330" y="206" text-anchor="middle" font-size="12" fill="var(--chart-1)">N : 1</text>
+
+            <path d="M 155 344 L 155 398" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#er-arrow)" />
+            <path d="M 480 302 L 480 398" stroke="var(--muted-foreground)" stroke-width="1.5" class="edge-dash" marker-end="url(#er-arrow)" />
+            <path d="M 290 315 L 400 398" stroke="var(--muted-foreground)" stroke-width="1.4" class="edge-dash" marker-end="url(#er-arrow)" />
+
+            <g class="node-box" data-tbl="ingest_mentions" onclick="selectTable('ingest_mentions')">
+              <rect class="node-bg" x="18" y="24" width="260" height="142" rx="8" fill="var(--background)" stroke="var(--chart-3)" stroke-width="1.6" />
+              <rect x="18" y="24" width="260" height="30" rx="8" fill="var(--card)" stroke="var(--chart-3)" stroke-width="1" />
+              <text x="30" y="44" font-size="13" font-weight="700" fill="var(--foreground)">ingest_mentions</text>
+              <text x="266" y="44" text-anchor="end" font-size="12" fill="var(--muted-foreground)">AUDIT</text>
+              <text x="30" y="73" font-size="12" fill="var(--foreground)">PK mention_id (BIGSERIAL)</text>
+              <text x="30" y="92" font-size="12" fill="var(--muted-foreground)">raw_name, normalized_name</text>
+              <text x="30" y="111" font-size="12" fill="var(--muted-foreground)">extracted_hints (JSONB: role/dates)</text>
+              <text x="30" y="130" font-size="12" fill="var(--foreground)">FK author_id (NULL if unresolved)</text>
+              <text x="30" y="149" font-size="12" fill="var(--muted-foreground)">status, match_method, confidence</text>
+            </g>
+
+            <g class="node-box" data-tbl="authors" onclick="selectTable('authors')">
+              <rect class="node-bg" x="366" y="24" width="296" height="128" rx="8" fill="var(--background)" stroke="var(--chart-1)" stroke-width="2" />
+              <rect x="366" y="24" width="296" height="30" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="1" />
+              <text x="378" y="44" font-size="13" font-weight="700" fill="var(--foreground)">authors</text>
+              <text x="650" y="44" text-anchor="end" font-size="12" fill="var(--chart-1)">IDENTITY HUB</text>
+              <text x="378" y="73" font-size="12" fill="var(--foreground)">PK author_id (UUID)</text>
+              <text x="378" y="92" font-size="12" fill="var(--foreground)">canonical_name (TEXT)</text>
+              <text x="378" y="111" font-size="12" fill="var(--foreground)">aliases TEXT[] • norm_keys TEXT[] (GIN)</text>
+              <text x="378" y="130" font-size="12" fill="var(--muted-foreground)">merged_into_author_id (UUID NULL)</text>
+            </g>
+
+            <g class="node-box" data-tbl="author_external_ids" onclick="selectTable('author_external_ids')">
+              <rect class="node-bg" x="366" y="204" width="296" height="98" rx="8" fill="var(--background)" stroke="var(--success)" stroke-width="1.8" />
+              <rect x="366" y="204" width="296" height="30" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1" />
+              <text x="378" y="224" font-size="13" font-weight="700" fill="var(--foreground)">author_external_ids</text>
+              <text x="650" y="224" text-anchor="end" font-size="12" fill="var(--success)">LOCK / LINK</text>
+              <text x="378" y="253" font-size="12" fill="var(--foreground)">PK (id_type, id_value)</text>
+              <text x="378" y="272" font-size="12" fill="var(--foreground)">FK author_id (UUID NOT NULL)</text>
+              <text x="378" y="291" font-size="12" fill="var(--muted-foreground)">discovered_by_source, created_at</text>
+            </g>
+
+            <g class="node-box" data-tbl="author_source_records" onclick="selectTable('author_source_records')">
+              <rect class="node-bg" x="18" y="198" width="272" height="146" rx="8" fill="var(--background)" stroke="var(--chart-2)" stroke-width="1.8" />
+              <rect x="18" y="198" width="272" height="30" rx="8" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1" />
+              <text x="30" y="218" font-size="13" font-weight="700" fill="var(--foreground)">author_source_records</text>
+              <text x="278" y="218" text-anchor="end" font-size="12" fill="var(--chart-2)">LINEAGE</text>
+              <text x="30" y="247" font-size="12" fill="var(--foreground)">PK record_id • FK author_id</text>
+              <text x="30" y="266" font-size="12" fill="var(--foreground)">source_name (wd/ol/wp/gemini-N.n)</text>
+              <text x="30" y="285" font-size="12" fill="var(--muted-foreground)">Core: birth/death, nat., bio, works</text>
+              <text x="30" y="304" font-size="12" fill="var(--foreground)">extra_data JSONB (unstructured box)</text>
+              <text x="30" y="323" font-size="12" fill="var(--muted-foreground)">raw_payload JSONB, payload_hash</text>
+            </g>
+
+            <!-- SERVING & AUDIT ZONE -->
+            <rect x="18" y="376" width="644" height="128" rx="10" fill="var(--card)" stroke="var(--border)" stroke-dasharray="5 3" />
+            <text x="32" y="398" font-size="12" font-weight="600" fill="var(--muted-foreground)">PERSISTED SERVING TABLE (AI-READY) + LIVE AUDIT SQL VIEWS</text>
+
+            <g class="node-box" data-tbl="authors_enriched" onclick="selectTable('authors_enriched')">
+              <rect class="node-bg" x="32" y="412" width="222" height="76" rx="8" fill="var(--background)" stroke="var(--primary)" stroke-width="2" />
+              <text x="143" y="436" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">TABLE: authors_enriched</text>
+              <text x="143" y="455" text-anchor="middle" font-size="12" fill="var(--primary)">2/3 Majority • Tie → NULL</text>
+              <text x="143" y="473" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">source_hashes_used + enriched_by</text>
+            </g>
+
+            <g class="node-box" data-tbl="v_author_conflicts" onclick="selectTable('v_author_conflicts')">
+              <rect class="node-bg" x="268" y="412" width="188" height="76" rx="8" fill="var(--background)" stroke="var(--warning)" stroke-width="1.6" />
+              <text x="362" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">VIEW: v_author_conflicts</text>
+              <text x="362" y="458" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Disagreements + outliers</text>
+            </g>
+
+            <g class="node-box" data-tbl="v_dq_summary" onclick="selectTable('v_dq_summary')">
+              <rect class="node-bg" x="470" y="412" width="178" height="76" rx="8" fill="var(--background)" stroke="var(--success)" stroke-width="1.6" />
+              <text x="559" y="438" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">VIEW: v_dq_summary</text>
+              <text x="559" y="458" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Match &amp; quality KPIs</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside id="table-inspector" class="lg:col-span-5 rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3"></aside>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: CONCURRENCY / REDIS SIMULATOR ================= -->
+    <section id="panel-race" class="hidden space-y-4">
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="text-sm font-semibold">Two Parallel Scrapers Race Condition Walkthrough</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Why optional Redis handles fast dedup + API coalescing, while PostgreSQL constraints guarantee zero duplicates even across aliases.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="scen-same" onclick="setScenario('same')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">
+              Case A: Same Name
+            </button>
+            <button id="scen-alias" onclick="setScenario('alias')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">
+              Case B: Different Alias (Pen Name)
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-[var(--card-border)]" id="step-controls"></div>
+      </div>
+
+      <div id="race-stage" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      <div id="race-verdict" class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs space-y-1"></div>
+    </section>
+
+  </div>
+
+  <script>
+    let currentTab = 'arch';
+    let redisOn = false;
+    let selectedNode = 'resolver';
+    let selectedTable = 'authors_enriched';
+    let raceScenario = 'alias';
+    let raceStep = 0;
+
+    const NODES = {
+      seed: {
+        title: 'authors_seed.csv (Input)',
+        badge: 'Ingest Input',
+        module: 'data/raw/authors_seed.csv',
+        docker: 'Mounted read-only into pipeline container',
+        desc: 'Raw single-column CSV (650 rows: 649 non-blank, 1 blank). Never mutated; every row gets an immutable row_num for end-to-end lineage.',
+        details: [
+          'Preserves exact raw string, including accents, NBSP, Cyrillic, and inverted library names.',
+          'In production, replaced by the exact same Mention event schema fed from scrapers.'
+        ],
+        scale: 'Replace file reader with Kafka / Redpanda / SQS consumer feeding the identical ingest_mentions contract.'
+      },
+      scrapers: {
+        title: 'Future: 600+ Scrapers & Paid LLMs',
+        badge: 'Extensibility Seam',
+        module: 'Same author_source_records contract',
+        docker: 'External producers + LLM worker',
+        desc: 'Both new scrapers (X, LinkedIn, catalogs) and paid AI enrichment calls (e.g., gemini-2.5-pro filling missing fields) plug directly into author_source_records as first-class sources.',
+        details: [
+          'LLM output is persisted once with source_name="gemini-N.n", model/prompt metadata, and payload_hash — never paid for twice.',
+          'If an LLM hallucinates a birth year that contradicts Wikidata & Open Library, v_author_conflicts flags it automatically.'
+        ],
+        scale: 'Partition scraper queue by normalized_key; trigger paid LLM only on unresolved/tie gaps.'
+      },
+      normalizer: {
+        title: 'Normalizer & Batch Pre-Dedup',
+        badge: 'src/normalize.py',
+        module: 'src/normalize.py',
+        docker: 'Runs inside pipeline container',
+        desc: 'Deterministic, zero-I/O text cleaning that collapses obvious dupes and extracts hints before firing a single API request.',
+        details: [
+          'Unicode NFC + NBSP cleanup + diacritic-folded lookup key.',
+          'Flips "Surname, Name" (e.g. "Rowling, J.K.", "Goethe, Johann Wolfgang von").',
+          'Extracts role tags ("Julio Cortázar (traductor)" -> role="translator") and inline dates ("Dumas, Alexandre, 1802-1870" -> hint 1802–1870).',
+          'Short-circuits non-person sentinels ("Anónimo", "VV.AA.", "Desconocido", blank) -> status="non_person".'
+        ],
+        scale: 'Pure CPU/stateless; easily handles 100k+ strings/sec per worker.'
+      },
+      redis: {
+        title: 'Optional Redis Coordinator',
+        badge: 'Toggleable: REDIS_ENABLED',
+        module: 'src/coordinator.py (NoOpCoordinator | RedisCoordinator)',
+        docker: 'docker compose --profile redis up',
+        desc: 'Feature-flagged coordination seam. Defaults to NoOpCoordinator locally so zero extra infra is needed unless turned on.',
+        details: [
+          'Hot Cache: caches norm_key -> author_id and ext_id -> author_id to shield Postgres from burst reads.',
+          'Singleflight Lock: SET lock:norm:{key} NX PX 15000 prevents two workers from hitting external APIs twice for the same name.',
+          'Micro-batch coalescing under 600-scraper bursts.'
+        ],
+        scale: 'Eliminates redundant API calls & DB read pressure; paired with Postgres UNIQUE constraints for strict ACID correctness.'
+      },
+      resolver: {
+        title: 'Entity Resolution Engine',
+        badge: 'Core Software • src/resolver.py',
+        module: 'src/resolver.py',
+        docker: 'Runs inside pipeline container',
+        desc: 'Incremental matcher designed for the "Lucila Godoy / Gabriela Mistral" scenario: attach new mentions to existing entities instead of creating duplicates.',
+        details: [
+          'Step 1 (Local Fast Path): checks authors.normalized_keys (and Redis if ON) -> O(1) hit, zero API calls.',
+          'Step 2 (3-Source Fetch): queries Wikidata, Open Library, and Wikipedia (EN/ES).',
+          'Step 3 (Cross-ID Merge): if any returned ID (Wikidata QID, OpenLibrary ID, VIAF, ISNI) already exists in author_external_ids -> merges & appends alias.',
+          'Step 4 (Ambiguity Guardrail): single-token surnames ("Brontë", "Machado", "Shelley") or close top-2 scores -> status="ambiguous" with candidates logged.'
+        ],
+        scale: 'At 1M+ authors, pre-load Wikidata & Open Library bulk dumps into Parquet/DuckDB for 90%+ offline recall before live APIs.'
+      },
+      cache: {
+        title: 'Per-Author API Fetcher + Disk Cache',
+        badge: 'src/http_client.py',
+        module: 'src/http_client.py + src/sources/*',
+        docker: 'Mounted cache volume (.cache/)',
+        desc: 'Executes per-author API calls ONLY on a local registry miss — never wasted on dupes or non-person rows.',
+        details: [
+          'Fetches Wikidata (wbsearchentities + batched wbgetentities), Open Library (/search/authors.json + detail), and Wikipedia (batched MediaWiki summary + categories).',
+          'Controlled concurrency + polite rate limiting + exponential backoff on 429/5xx + descriptive User-Agent.',
+          'Saves every raw JSON response to disk cache (.cache/) so re-runs replay deterministically in seconds.'
+        ],
+        scale: 'Swap disk cache for shared Redis/S3 cache + bulk dump pre-index at 100k+ authors.'
+      },
+      wikidata: {
+        title: 'Source 1: Wikidata API',
+        badge: 'Public Source (No Key)',
+        module: 'src/sources/wikidata.py',
+        docker: 'wbsearchentities + wbgetentities',
+        desc: 'Structured multilingual knowledge graph — ideal for cross-language names, pen names, and authority cross-references.',
+        details: [
+          'Resolves Cyrillic ("Фёдор Достоевский"), Spanish/English variants ("Homer"/"Homero"), and pen names ("Lucila Godoy Alcayaga" <-> "Gabriela Mistral").',
+          'Provides P648 (Open Library ID), P214 (VIAF), P213 (ISNI), occupations, ISO birth/death dates, nationality, and Wikipedia sitelinks.'
+        ],
+        scale: 'Ingest monthly Wikidata JSON dump filtered to occupation=writer for bulk scale.'
+      },
+      openlibrary: {
+        title: 'Source 2: Open Library API',
+        badge: 'Independent Catalog (No Key)',
+        module: 'src/sources/openlibrary.py',
+        docker: '/search/authors.json + /authors/{id}.json',
+        desc: 'Independent Internet Archive book catalog providing publishing metadata and independent assertions to vote against Wikimedia sources.',
+        details: [
+          'Provides work_count, top_work, top_subjects, alternate_names, bio, birth/death dates, and remote_ids (wikidata, viaf, isni).',
+          'Completely independent of Wikimedia — gives true multi-organization triangulation for majority voting.'
+        ],
+        scale: 'Ingest monthly Open Library bulk author dump (TSV/JSONL) directly.'
+      },
+      wikipedia: {
+        title: 'Source 3: Wikipedia API (EN + ES)',
+        badge: 'Public Source (No Key)',
+        module: 'src/sources/wikipedia.py',
+        docker: 'MediaWiki API (extracts + categories + description)',
+        desc: 'Enables real 3-source majority voting (2 vs 1), supplies clean human-written short bios, and supports Spanish Wikipedia fallback for LatAm/Spanish authors.',
+        details: [
+          'Extracts structured birth/death years from Category:YYYY births / Category:YYYY deaths (and ES equivalents Categoría:Nacidos/Fallecidos en YYYY).',
+          'Provides clean 2-sentence short_bio, description, categories, canonical URL, and thumbnail in 1 batched call.',
+          'Note for defense: VIAF was tested and returned HTTP 403; Wikipedia + Wikidata + Open Library all succeeded cleanly (and in prod, correlated Wikimedia sources can be down-weighted vs library authorities).'
+        ],
+        scale: 'Batched up to 50 titles per MediaWiki API call; CirrusSearch/dumps for offline scale.'
+      },
+      pg_lock: {
+        title: 'PostgreSQL ACID Concurrency Barrier',
+        badge: 'Correctness Guarantee',
+        module: 'sql/schema.sql + src/storage.py',
+        docker: 'postgres:16-alpine',
+        desc: 'Guarantees zero duplicate entities under parallel scrapers — even when Redis is OFF or two workers see different aliases.',
+        details: [
+          'PRIMARY KEY (id_type, id_value) on author_external_ids makes it impossible for two transactions to register two authors for the same QID/OLID/VIAF.',
+          'Uses pg_advisory_xact_lock + INSERT ... ON CONFLICT to serialize competing commits cleanly.'
+        ],
+        scale: 'Holds across all stateless workers; late-discovered splits resolved via authors.merged_into_author_id.'
+      },
+      pg_tables: {
+        title: 'PostgreSQL Core Storage (4 Tables)',
+        badge: 'Data Vault Lineage Core',
+        module: 'sql/schema.sql',
+        docker: 'postgres:16-alpine',
+        desc: 'Separates Identity (authors), Concurrency Links (author_external_ids), Source Claims (author_source_records), and Audit Trail (ingest_mentions).',
+        details: [
+          'authors owns ONLY identity + aliases[] + normalized_keys[] — never guesses a single truth.',
+          'author_source_records stores every source’s structured columns + extra_data JSONB + raw_payload JSONB + payload_hash.'
+        ],
+        scale: 'Stream append-only tables via CDC (Debezium) to Cloud DWH (BigQuery/Snowflake) at scale.'
+      },
+      pg_serving: {
+        title: 'Persisted Serving Table + Audit Views',
+        badge: 'TABLE authors_enriched + 2 Views',
+        module: 'src/reconcile.py + sql/views.sql',
+        docker: 'Inside PostgreSQL',
+        desc: 'Materializes authors_enriched as a physical persisted table using 3-source majority voting (2/3 wins; true tie -> NULL) and precision-aware date comparison.',
+        details: [
+          'Persisted as a physical table with enriched_by + source_hashes_used so expensive future LLM synthesis (gemini-N.n) is stored permanently and only re-run when upstream hashes change.',
+          'v_author_conflicts and v_dq_summary remain lightweight live SQL views over the physical tables.'
+        ],
+        scale: 'Refresh incrementally only for authors whose source payload_hash changed.'
+      },
+      exports: {
+        title: 'Repo Deliverable Exports',
+        badge: 'data/processed/',
+        module: 'src/export.py',
+        docker: 'Mounted ./data/processed',
+        desc: 'Exports clean artifacts after pipeline completion so reviewers can inspect results even without opening psql.',
+        details: [
+          'authors_enriched.parquet & .csv',
+          'author_conflicts.csv & ingest_mentions.csv',
+          'dq_report.json & dq_report.md'
+        ],
+        scale: 'Write partitioned Parquet/Iceberg to GCS/S3 lakehouse.'
+      }
+    };
+
+    const TABLES = {
+      authors: {
+        name: 'authors',
+        kind: 'Physical Table • Identity Hub',
+        why: 'Owns ONLY who the author is and every known name/alias they go by. Holds ZERO factual attributes so it never invents a single truth.',
+        columns: [
+          ['author_id', 'UUID PK', 'Internal canonical ID'],
+          ['canonical_name', 'TEXT NOT NULL', 'Display label (e.g. "Gabriela Mistral")'],
+          ['aliases', 'TEXT[] NOT NULL', 'GIN-indexed array of all pen names, real names, seed variants'],
+          ['normalized_keys', 'TEXT[] NOT NULL', 'GIN-indexed diacritic-folded keys for O(1) incremental matching'],
+          ['merged_into_author_id', 'UUID NULL FK', 'Self-FK for future soft merges without breaking historical links'],
+          ['created_at / updated_at', 'TIMESTAMPTZ', 'Lifecycle timestamps']
+        ],
+        indexes: ['GIN (normalized_keys)', 'GIN (aliases)']
+      },
+      author_external_ids: {
+        name: 'author_external_ids',
+        kind: 'Physical Table • Link & Concurrency Barrier',
+        why: 'Crosswalk linking external IDs to author_id. Its composite PK atomically prevents parallel workers from creating duplicates even across pen names.',
+        columns: [
+          ['id_type', 'TEXT PK', "'wikidata' | 'openlibrary' | 'viaf' | 'isni' | 'wikipedia_en' | 'wikipedia_es'"],
+          ['id_value', 'TEXT PK', "e.g. 'Q80871', 'OL41892A'"],
+          ['author_id', 'UUID NOT NULL FK', 'References authors(author_id)'],
+          ['discovered_by_source', 'TEXT NOT NULL', 'Source that first asserted this link'],
+          ['created_at', 'TIMESTAMPTZ', 'First seen timestamp']
+        ],
+        indexes: ['PRIMARY KEY (id_type, id_value)', 'INDEX (author_id)']
+      },
+      author_source_records: {
+        name: 'author_source_records',
+        kind: 'Physical Table • Append-Only Lineage Satellite',
+        why: 'Stores every observation from Wikidata, Open Library, Wikipedia — and future 600 scrapers or paid LLM calls (source_name="gemini-N.n") — permanently with full lineage.',
+        columns: [
+          ['record_id', 'BIGSERIAL PK', 'Surrogate observation ID'],
+          ['author_id', 'UUID NOT NULL FK', 'References authors(author_id)'],
+          ['source_name', 'TEXT NOT NULL', "'wikidata' | 'openlibrary' | 'wikipedia' | future 'gemini-2.5-pro'"],
+          ['source_entity_id / source_url', 'TEXT / TEXT', 'Source identifier + deep link'],
+          ['claimed_name / claimed_aliases', 'TEXT / TEXT[]', 'Exact name & aliases reported by this source'],
+          ['birth_year / death_year', 'INT / INT', 'Normalized years for precision-aware voting'],
+          ['birth_date / death_date', 'TEXT / TEXT', 'Best ISO/raw precision date from this source (e.g. 1889-04-07)'],
+          ['nationality / primary_language', 'TEXT / TEXT', 'Core structured enrichment columns'],
+          ['short_bio / work_count', 'TEXT / INT', 'Core structured enrichment columns'],
+          ['extra_data', 'JSONB NOT NULL', 'Unstructured box: top_works, subjects, categories, awards, occupations, thumbnail, LLM cost/prompt'],
+          ['raw_payload', 'JSONB NOT NULL', 'Immutable raw API / LLM JSON'],
+          ['payload_hash / fetched_at', 'TEXT / TIMESTAMPTZ', 'SHA-256 change detection & temporal history']
+        ],
+        indexes: [
+          'UNIQUE (source_name, source_entity_id, payload_hash)',
+          'INDEX (author_id, source_name, fetched_at DESC)',
+          'GIN (extra_data jsonb_path_ops)'
+        ]
+      },
+      ingest_mentions: {
+        name: 'ingest_mentions',
+        kind: 'Physical Table • Input & Resolution Audit Log',
+        why: '100% traceability from every raw seed row (or future scraper event) to its outcome: matched, ambiguous, unresolved, or non_person.',
+        columns: [
+          ['mention_id', 'BIGSERIAL PK', 'Unique event ID'],
+          ['batch_id / source_origin / source_row_num', 'TEXT / TEXT / INT', 'Run traceability back to exact CSV line'],
+          ['raw_name / normalized_name', 'TEXT / TEXT', 'Original untouched value + cleaned key'],
+          ['extracted_hints', 'JSONB', '{"role": "translator"}, {"life_years": [1802, 1870]}'],
+          ['author_id', 'UUID NULL FK', 'Linked canonical author (NULL if not matched)'],
+          ['resolution_status', 'TEXT NOT NULL', "'matched' | 'ambiguous' | 'unresolved' | 'non_person'"],
+          ['match_method / match_confidence', 'TEXT / NUMERIC(3,2)', 'How it matched + score'],
+          ['resolution_details / ingested_at', 'JSONB / TIMESTAMPTZ', 'Competing candidates when ambiguous']
+        ],
+        indexes: ['INDEX (author_id)', 'INDEX (resolution_status)']
+      },
+      authors_enriched: {
+        name: 'authors_enriched',
+        kind: 'Physical Serving Table • Majority-Voted & AI-Ready',
+        why: 'Persisted serving table (not an ephemeral view!) computed via 3-source majority voting (2/3 wins; true tie -> NULL). Tracks source_hashes_used & enriched_by so future paid LLM synthesis never runs twice on unchanged inputs.',
+        columns: [
+          ['author_id', 'UUID PK FK', 'References authors(author_id)'],
+          ['canonical_name / aliases', 'TEXT / TEXT[]', 'Author display name & full deduplicated alias list'],
+          ['birth_year / death_year', 'INT / INT', 'Majority/agreed year; NULL on true tie (e.g. 1 vs 1)'],
+          ['birth_date / death_date', 'TEXT / TEXT', 'Most precise agreed date (1909-08-08 beats 1909 without conflict)'],
+          ['nationality / primary_language', 'TEXT / TEXT', 'Majority/agreed values; NULL on tie'],
+          ['short_bio / work_count', 'TEXT / INT', 'Best bio + catalog work count with provenance'],
+          ['external_ids', 'JSONB', '{"wikidata": "Q80871", "openlibrary": "OL41892A", "viaf": "..."}'],
+          ['extra_data_by_source', 'JSONB', '{"wikidata": {...}, "openlibrary": {...}, "wikipedia": {...}}'],
+          ['field_provenance', 'JSONB', 'Per-field status (unanimous / majority / single_source / conflict_tie) + sources'],
+          ['conflicts', 'JSONB', 'All field disagreements & minority dissents per source'],
+          ['has_conflicts / source_count / sources', 'BOOL / INT / TEXT[]', 'Quick filter flags'],
+          ['enriched_by / source_hashes_used / updated_at', 'TEXT / TEXT[] / TIMESTAMPTZ', "'majority_vote_v1' today; 'gemini-N.n' tomorrow (skip re-call if hashes unchanged)"]
+        ],
+        indexes: ['PRIMARY KEY (author_id)', 'INDEX (has_conflicts)', 'GIN (aliases)']
+      },
+      v_author_conflicts: {
+        name: 'v_author_conflicts',
+        kind: 'SQL View • Live Conflict & Outlier Monitor',
+        why: 'Shows every author × field where latest observations disagree — both true ties (NULL in serving table) AND 2-vs-1 minority dissents (useful to catch noisy scrapers or LLM hallucinations).',
+        columns: [
+          ['author_id / canonical_name', 'UUID / TEXT', 'Affected entity'],
+          ['field_name', 'TEXT', "'birth_year' | 'death_year' | 'nationality'"],
+          ['resolution_outcome', 'TEXT', "'majority_resolved' (2v1) or 'conflict_tie' (1v1 / 1v1v1)"],
+          ['winning_value', 'TEXT NULL', 'Majority value if resolved, NULL if tied'],
+          ['values_by_source', 'JSONB', '{"wikidata": 1889, "wikipedia": 1889, "openlibrary": 1890}']
+        ],
+        indexes: ['Cheap live SQL view over latest author_source_records + authors_enriched.']
+      },
+      v_dq_summary: {
+        name: 'v_dq_summary',
+        kind: 'SQL View • Pipeline Quality KPIs',
+        why: 'One-query scoreboard for automated pytest DQ checks, exports, and defense discussion.',
+        columns: [
+          ['total_mentions / matched / ambiguous / unresolved / non_person', 'INT', 'Full 650-row accounting'],
+          ['unique_canonical_authors / duplicates_merged', 'INT', 'Deduplication impact'],
+          ['authors_3_sources / authors_2_sources / authors_1_source', 'INT', 'Multi-source triangulation coverage'],
+          ['conflicts_majority_resolved / conflicts_tied_null', 'INT', 'Conflict resolution metrics']
+        ],
+        indexes: ['Queried automatically by pytest DQ suite and export script.']
+      }
+    };
+
+    const SCENARIOS = {
+      same: {
+        title: 'Case A: Same Normalized Name Arrives Simultaneously',
+        steps: [
+          {
+            label: '1. Simultaneous Scrape',
+            w1: { title: 'Worker A (X Scraper)', body: 'Receives "Lucila Godoy Alcayaga". Normalizes key -> "lucila godoy alcayaga".', status: 'info' },
+            mid: { title: 'Redis Coordinator (if ON)', body: 'Empty cache. Waiting for lock acquisition on key "lock:norm:lucila godoy alcayaga".', status: 'warn' },
+            w2: { title: 'Worker B (LinkedIn Scraper)', body: 'Receives "  Lucila Godoy Alcayaga ". Normalizes to the EXACT same key -> "lucila godoy alcayaga".', status: 'info' },
+            verdict: 'Both workers see the same normalized key at millisecond T=0 before Postgres has any row for this author.'
+          },
+          {
+            label: '2. Redis Singleflight',
+            w1: { title: 'Worker A Wins Lock', body: 'SET lock:norm:lucila_godoy_alcayaga NX PX 15000 -> OK! Queries Wikidata + Open Library + Wikipedia once.', status: 'ok' },
+            mid: { title: 'Redis Absorbs Collision', body: 'Worker A holds in-flight lock. Worker B waits briefly instead of firing duplicate HTTP/LLM calls.', status: 'ok' },
+            w2: { title: 'Worker B Waits (No Duplicate API Call)', body: 'Lock busy -> waits 200ms instead of duplicating external API calls.', status: 'warn' },
+            verdict: 'This is where Redis shines: cuts duplicate external API & paid LLM calls under 600-scraper bursts.'
+          },
+          {
+            label: '3. Commit & Cache Hit',
+            w1: { title: 'Worker A Commits to Postgres', body: 'Creates author_id=u1, inserts Q80871 into author_external_ids, warms Redis cache, releases lock.', status: 'ok' },
+            mid: { title: 'Redis Hot Cache Warmed', body: 'cache["norm:lucila godoy alcayaga"] = u1 AND cache["norm:gabriela mistral"] = u1.', status: 'ok' },
+            w2: { title: 'Worker B Resolves in <1ms', body: 'Hits Redis cache -> gets u1 immediately! Logs its mention in ingest_mentions -> u1. Zero duplicate authors!', status: 'ok' },
+            verdict: 'If REDIS_ENABLED=false, both workers still converge safely at Step 3 via Postgres author_external_ids PK — Redis just saves the redundant API call.'
+          }
+        ]
+      },
+      alias: {
+        title: 'Case B: Pen Name vs. Real Name Arrive Simultaneously (Why Redis Alone Is Not Enough!)',
+        steps: [
+          {
+            label: '1. Different Keys Arrive',
+            w1: { title: 'Worker A (Forum Scraper)', body: 'Receives "Lucila Godoy Alcayaga" -> norm key: "lucila godoy alcayaga".', status: 'info' },
+            mid: { title: 'Redis Key Lock Misses!', body: 'Two DIFFERENT keys! Lock("lucila godoy alcayaga") and Lock("gabriela mistral") BOTH succeed in parallel!', status: 'warn' },
+            w2: { title: 'Worker B (X Scraper)', body: 'Receives "Gabriela Mistral" -> norm key: "gabriela mistral".', status: 'info' },
+            verdict: 'Critical defense insight: key-based Redis locks CANNOT stop cross-alias races before enrichment discovers they are the same person.'
+          },
+          {
+            label: '2. Parallel External Enrichment',
+            w1: { title: 'Worker A Enriches', body: 'Wikidata + Open Library + Wikipedia return Q80871 / OL41892A (aliases include "Gabriela Mistral").', status: 'info' },
+            mid: { title: 'Both Enter Postgres Transaction', body: 'Both workers now hold the SAME discovered authority ID: ("wikidata", "Q80871").', status: 'warn' },
+            w2: { title: 'Worker B Enriches', body: 'Also resolves to Q80871 / OL41892A (birth name "Lucila Godoy Alcayaga").', status: 'info' },
+            verdict: 'Without a DB-level constraint, both workers would check authors, see nothing yet, and INSERT two duplicate rows!'
+          },
+          {
+            label: '3. Postgres ACID Barrier Wins',
+            w1: { title: 'Worker A Acquires TX Lock & Inserts', body: 'pg_advisory_xact_lock(hashtext("wikidata:Q80871")) -> creates author u1 + inserts PK ("wikidata", "Q80871"). Commits.', status: 'ok' },
+            mid: { title: 'author_external_ids PK Serializes', body: 'Worker B blocks briefly on advisory lock / ON CONFLICT DO NOTHING, then sees u1 already exists!', status: 'ok' },
+            w2: { title: 'Worker B Attaches Alias to u1', body: 'Appends any new alias to authors.aliases[], inserts mention -> u1, upserts source record if new hash. ZERO duplicates!', status: 'ok' },
+            verdict: 'Defense takeaway: Redis = speed & API coalescing (optional toggle); PostgreSQL UNIQUE(id_type, id_value) + advisory lock = strict correctness guarantee.'
+          }
+        ]
+      }
+    };
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['arch', 'schema', 'race'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.style.background = 'var(--primary)';
+          btn.style.color = 'var(--primary-foreground)';
+          btn.style.borderColor = 'var(--primary)';
+        } else {
+          btn.style.background = 'var(--card)';
+          btn.style.color = 'var(--foreground)';
+          btn.style.borderColor = 'var(--border)';
+        }
+      });
+    }
+
+    function toggleRedis() {
+      redisOn = !redisOn;
+      renderRedisState();
+    }
+
+    function renderRedisState() {
+      const dot = document.getElementById('redis-dot');
+      const label = document.getElementById('redis-label');
+      const node = document.getElementById('node-redis');
+      const badge = document.getElementById('redis-badge-svg');
+      const eTo = document.getElementById('edge-to-redis');
+      const eFrom = document.getElementById('edge-from-redis');
+      const ePg = document.getElementById('edge-pg-redis');
+      const eDirect = document.getElementById('edge-direct');
+
+      if (redisOn) {
+        dot.style.background = 'var(--success)';
+        label.textContent = 'REDIS_ENABLED = true (600+ Scrapers Mode)';
+        node.classList.remove('dimmed');
+        eTo.classList.remove('dimmed');
+        eFrom.classList.remove('dimmed');
+        ePg.classList.remove('dimmed');
+        eDirect.classList.add('dimmed');
+        badge.textContent = 'ON (RedisCoordinator: Cache + Lock)';
+        badge.setAttribute('fill', 'var(--success)');
+      } else {
+        dot.style.background = 'var(--muted-foreground)';
+        label.textContent = 'REDIS_ENABLED = false (Default Local)';
+        node.classList.add('dimmed');
+        eTo.classList.add('dimmed');
+        eFrom.classList.add('dimmed');
+        ePg.classList.add('dimmed');
+        eDirect.classList.remove('dimmed');
+        badge.textContent = 'OFF (NoOpCoordinator — Direct Path)';
+        badge.setAttribute('fill', 'var(--warning)');
+      }
+    }
+
+    function selectNode(id) {
+      selectedNode = id;
+      document.querySelectorAll('#arch-svg .node-box').forEach(el => {
+        el.classList.toggle('node-selected', el.dataset.node === id);
+      });
+      const n = NODES[id];
+      document.getElementById('node-inspector').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <h2 class="text-sm font-semibold">${n.title}</h2>
+          <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">${n.badge}</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${n.desc}</p>
+        <div class="grid grid-cols-1 gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
+          <div><span class="text-[var(--muted-foreground)]">Module:</span> <code class="font-mono text-[var(--code-foreground)]">${n.module}</code></div>
+          <div><span class="text-[var(--muted-foreground)]">Runtime:</span> <span>${n.docker}</span></div>
+        </div>
+        <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
+          <div class="text-xs font-semibold">Responsibilities &amp; Rules</div>
+          <ul class="space-y-1.5 text-xs text-[var(--muted-foreground)] list-disc pl-4">
+            ${n.details.map(d => `<li>${d}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs">
+          <div class="font-semibold mb-1" style="color: var(--primary);">Defense / Scaling Path</div>
+          <div class="text-[var(--muted-foreground)]">${n.scale}</div>
+        </div>
+      `;
+    }
+
+    function selectTable(id) {
+      selectedTable = id;
+      document.querySelectorAll('#panel-schema .node-box').forEach(el => {
+        el.classList.toggle('node-selected', el.dataset.tbl === id);
+      });
+      const t = TABLES[id];
+      document.getElementById('table-inspector').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <h2 class="text-sm font-semibold font-mono">${t.name}</h2>
+          <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">${t.kind}</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${t.why}</p>
+        <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
+          <div class="text-xs font-semibold">Columns</div>
+          <div class="divide-y divide-[var(--card-border)] border border-[var(--card-border)] rounded-lg overflow-hidden">
+            ${t.columns.map(([col, type, note]) => `
+              <div class="p-2 bg-[var(--background)] text-xs space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <code class="font-mono font-semibold text-[var(--foreground)]">${col}</code>
+                  <span class="font-mono text-[var(--muted-foreground)] shrink-0">${type}</span>
+                </div>
+                <div class="text-[var(--muted-foreground)]">${note}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="pt-2 border-t border-[var(--card-border)] space-y-1">
+          <div class="text-xs font-semibold">Constraints &amp; Indexes</div>
+          <ul class="space-y-1 text-xs text-[var(--muted-foreground)] list-disc pl-4">
+            ${t.indexes.map(ix => `<li>${ix}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function setScenario(s) {
+      raceScenario = s;
+      raceStep = 0;
+      renderRace();
+    }
+
+    function setStep(idx) {
+      raceStep = idx;
+      renderRace();
+    }
+
+    function renderRace() {
+      ['same', 'alias'].forEach(s => {
+        const b = document.getElementById('scen-' + s);
+        if (s === raceScenario) {
+          b.style.background = 'var(--primary)';
+          b.style.color = 'var(--primary-foreground)';
+          b.style.borderColor = 'var(--primary)';
+        } else {
+          b.style.background = 'var(--background)';
+          b.style.color = 'var(--foreground)';
+          b.style.borderColor = 'var(--border)';
+        }
+      });
+
+      const sc = SCENARIOS[raceScenario];
+      document.getElementById('step-controls').innerHTML = sc.steps.map((st, idx) => `
+        <button onclick="setStep(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors"
+          style="${idx === raceStep
+            ? 'background: var(--secondary); color: var(--secondary-foreground); border-color: var(--primary);'
+            : 'background: var(--background); color: var(--muted-foreground); border-color: var(--border);'}">
+          ${st.label}
+        </button>
+      `).join('');
+
+      const cur = sc.steps[raceStep];
+      const borderFor = s => s === 'ok' ? 'var(--success)' : s === 'warn' ? 'var(--warning)' : 'var(--chart-1)';
+      document.getElementById('race-stage').innerHTML = [cur.w1, cur.mid, cur.w2].map(c => `
+        <div class="p-4 rounded-xl bg-[var(--card)] border space-y-2" style="border-color: ${borderFor(c.status)};">
+          <div class="text-xs font-semibold" style="color: ${borderFor(c.status)};">${c.title}</div>
+          <p class="text-xs text-[var(--foreground)] leading-relaxed">${c.body}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('race-verdict').innerHTML = `
+        <div class="font-semibold text-[var(--foreground)]">Key Takeaway (${sc.title})</div>
+        <div class="text-[var(--muted-foreground)] leading-relaxed">${cur.verdict}</div>
+      `;
+    }
+
+    switchTab('arch');
+    renderRedisState();
+    selectNode('resolver');
+    selectTable('authors_enriched');
+    renderRace();
+  </script>
+</body>
+</html>
+

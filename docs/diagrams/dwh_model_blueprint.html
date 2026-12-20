@@ -1,0 +1,736 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hamelyn Enriched Authors — DWH Model &amp; Lineage Blueprint</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+    <style id="standalone-theme">
+    :root {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #dbeafe;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0891b2;
+      --chart-3: #7c3aed;
+      --chart-4: #ea580c;
+      --chart-5: #16a34a;
+      --chart-6: #db2777;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #0f172a;
+        --card: #111827;
+        --sidebar: #0f172a;
+        --border: #334155;
+        --card-border: #1e293b;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --code-foreground: #e2e8f0;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #f8fafc;
+        --accent: #1e3a8a;
+        --link: #60a5fa;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-1: #3b82f6;
+        --chart-2: #22d3ee;
+        --chart-3: #a78bfa;
+        --chart-4: #fb923c;
+        --chart-5: #4ade80;
+        --chart-6: #f472b6;
+      }
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+  <style>
+    .dwh-node {
+      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.14s ease;
+    }
+    .dwh-node:hover {
+      filter: brightness(1.06);
+    }
+    .dwh-selected rect.box-bg {
+      stroke-width: 2.6px;
+    }
+    .edge-dash {
+      stroke-dasharray: 6 4;
+    }
+    svg text {
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 min-h-screen">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">
+          Data Warehouse &amp; Lineage Blueprint (v2 — Finalized)
+        </div>
+        <h1 class="text-xl font-semibold tracking-tight mt-0.5">
+          Hub &amp; Append-Only Source Satellite → Persisted Serving Table (3-Source Majority)
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          Data Vault Core
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          Physical Serving Table + AI-Ready Lineage
+        </span>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1" role="tablist">
+      <button id="tab-flow" onclick="switchTab('flow')" class="px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors">
+        1. DWH Architecture Graph
+      </button>
+      <button id="tab-trace" onclick="switchTab('trace')" class="px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors">
+        2. 3-Source Majority &amp; Conflict Simulator
+      </button>
+      <button id="tab-compare" onclick="switchTab('compare')" class="px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors">
+        3. Defense Trade-Offs Matrix
+      </button>
+    </nav>
+
+    <!-- ================= TAB 1: DWH ARCHITECTURE GRAPH ================= -->
+    <section id="panel-flow" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="mode-local" onclick="setMode('local')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">
+            Today: Single PostgreSQL DWH
+          </button>
+          <button id="mode-scale" onclick="setMode('scale')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">
+            Scale: Postgres OLTP → CDC → Cloud DWH + Paid LLM Synthesis
+          </button>
+        </div>
+        <span class="text-xs text-[var(--muted-foreground)]">
+          Click any layer or table to inspect grain, write pattern, and defense rationale.
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-8 rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 overflow-x-auto">
+          <svg id="dwh-svg" viewBox="0 0 860 548" class="w-full min-w-[700px] h-auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+              </marker>
+              <marker id="arr-pri" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-1)" />
+              </marker>
+              <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+              </marker>
+              <marker id="arr-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)" />
+              </marker>
+            </defs>
+
+            <!-- ZONES -->
+            <rect x="12" y="14" width="182" height="520" rx="10" fill="var(--background)" stroke="var(--card-border)" stroke-dasharray="4 4" />
+            <text x="24" y="36" font-size="12" font-weight="600" fill="var(--muted-foreground)">A. AUDIT / STAGING</text>
+
+            <rect x="206" y="14" width="276" height="520" rx="10" fill="var(--background)" stroke="var(--card-border)" stroke-dasharray="4 4" />
+            <text x="218" y="36" font-size="12" font-weight="600" fill="var(--muted-foreground)">B. DATA VAULT CORE (3+ SOURCES)</text>
+
+            <rect x="494" y="14" width="178" height="520" rx="10" fill="var(--background)" stroke="var(--card-border)" stroke-dasharray="4 4" />
+            <text id="zone-c-title" x="506" y="36" font-size="12" font-weight="600" fill="var(--muted-foreground)">C. PERSISTED MART</text>
+
+            <rect x="684" y="14" width="164" height="520" rx="10" fill="var(--background)" stroke="var(--card-border)" stroke-dasharray="4 4" />
+            <text x="696" y="36" font-size="12" font-weight="600" fill="var(--muted-foreground)">D. CONSUMPTION</text>
+
+            <!-- EDGES -->
+            <line x1="182" y1="114" x2="220" y2="114" stroke="var(--chart-1)" stroke-width="1.8" marker-end="url(#arr-pri)" />
+            <line x1="344" y1="212" x2="344" y2="168" stroke="var(--success)" stroke-width="1.8" marker-end="url(#arr-ok)" />
+            <path d="M 222 374 C 196 374, 196 136, 220 136" fill="none" stroke="var(--chart-2)" stroke-width="1.8" marker-end="url(#arr)" />
+
+            <path d="M 466 114 L 508 114" fill="none" stroke="var(--chart-1)" stroke-width="1.8" marker-end="url(#arr-pri)" />
+            <path d="M 466 256 L 508 136" fill="none" stroke="var(--success)" stroke-width="1.5" marker-end="url(#arr-ok)" />
+            <path d="M 466 386 L 508 156" fill="none" stroke="var(--chart-2)" stroke-width="1.8" marker-end="url(#arr)" />
+            <path d="M 466 420 L 508 292" fill="none" stroke="var(--warning)" stroke-width="1.8" marker-end="url(#arr-warn)" />
+            <path d="M 103 188 C 103 516, 488 516, 508 438" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" class="edge-dash" marker-end="url(#arr)" />
+
+            <line x1="660" y1="124" x2="696" y2="124" stroke="var(--chart-1)" stroke-width="1.6" marker-end="url(#arr-pri)" />
+            <line x1="660" y1="286" x2="696" y2="286" stroke="var(--warning)" stroke-width="1.6" marker-end="url(#arr-warn)" />
+            <line x1="660" y1="436" x2="696" y2="436" stroke="var(--success)" stroke-width="1.6" marker-end="url(#arr-ok)" />
+
+            <!-- ZONE A -->
+            <g class="dwh-node" data-dwh="mentions" onclick="selectDwh('mentions')">
+              <rect class="box-bg" x="24" y="64" width="158" height="122" rx="8" fill="var(--card)" stroke="var(--chart-3)" stroke-width="1.8" />
+              <text x="103" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">ingest_mentions</text>
+              <text x="103" y="106" text-anchor="middle" font-size="12" fill="var(--chart-3)">Append-Only Event Log</text>
+              <text x="103" y="128" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">1 row / seed or scrape</text>
+              <text x="103" y="146" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">status, confidence,</text>
+              <text x="103" y="164" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">hints (role/dates)</text>
+            </g>
+
+            <g class="dwh-node" data-dwh="quarantine" onclick="selectDwh('quarantine')">
+              <rect class="box-bg" x="24" y="232" width="158" height="96" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 3" />
+              <text x="103" y="256" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Unmatched / Guarded</text>
+              <text x="103" y="276" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">author_id IS NULL</text>
+              <text x="103" y="295" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">ambiguous • non_person</text>
+              <text x="103" y="313" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">unresolved + candidates</text>
+            </g>
+            <line x1="103" y1="186" x2="103" y2="230" stroke="var(--muted-foreground)" stroke-width="1.4" class="edge-dash" marker-end="url(#arr)" />
+
+            <g class="dwh-node" data-dwh="llm_plugin" onclick="selectDwh('llm_plugin')">
+              <rect class="box-bg" x="24" y="366" width="158" height="92" rx="8" fill="var(--card)" stroke="var(--chart-6)" stroke-width="1.5" stroke-dasharray="5 3" />
+              <text x="103" y="390" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Future: Paid LLM</text>
+              <text x="103" y="408" text-anchor="middle" font-size="12" fill="var(--chart-6)">source = gemini-N.n</text>
+              <text x="103" y="427" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Fills gaps / ties once,</text>
+              <text x="103" y="445" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">persisted in Satellite</text>
+            </g>
+            <path d="M 182 412 L 220 412" fill="none" stroke="var(--chart-6)" stroke-width="1.5" class="edge-dash" marker-end="url(#arr)" />
+
+            <!-- ZONE B -->
+            <g class="dwh-node" data-dwh="hub" onclick="selectDwh('hub')">
+              <rect class="box-bg" x="222" y="64" width="244" height="102" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2" />
+              <text x="344" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">HUB: authors</text>
+              <text x="344" y="106" text-anchor="middle" font-size="12" fill="var(--chart-1)">Identity Only • Zero Facts</text>
+              <text x="344" y="128" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">author_id (UUID PK), canonical_name</text>
+              <text x="344" y="147" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">aliases[] • norm_keys[] • merged_into</text>
+            </g>
+
+            <g class="dwh-node" data-dwh="link" onclick="selectDwh('link')">
+              <rect class="box-bg" x="222" y="214" width="244" height="90" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1.8" />
+              <text x="344" y="238" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">LINK: author_external_ids</text>
+              <text x="344" y="256" text-anchor="middle" font-size="12" fill="var(--success)">Crosswalk + Concurrency Lock</text>
+              <text x="344" y="278" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">PK (id_type, id_value) → author_id</text>
+              <text x="344" y="295" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">wikidata • openlibrary • wp • viaf</text>
+            </g>
+
+            <g class="dwh-node" data-dwh="sat" onclick="selectDwh('sat')">
+              <rect class="box-bg" x="222" y="346" width="244" height="154" rx="8" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2" />
+              <text x="344" y="370" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">SATELLITE: author_source_records</text>
+              <text x="344" y="388" text-anchor="middle" font-size="12" fill="var(--chart-2)">3 Sources Now • 600+ / LLMs Later</text>
+              <text x="344" y="410" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">wikidata • openlibrary • wikipedia</text>
+              <text x="344" y="429" text-anchor="middle" font-size="12" fill="var(--foreground)">Core cols + extra_data JSONB box</text>
+              <text x="344" y="448" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">raw_payload JSONB + fetched_at</text>
+              <text x="344" y="468" text-anchor="middle" font-size="12" fill="var(--success)">UNIQUE (source, entity_id, payload_hash)</text>
+              <text x="344" y="486" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Never overwrites • never pays LLM twice</text>
+            </g>
+
+            <g id="scale-bridge" class="dwh-node hidden" data-dwh="cdc" onclick="selectDwh('cdc')">
+              <rect class="box-bg" x="472" y="196" width="40" height="148" rx="6" fill="var(--card)" stroke="var(--warning)" stroke-width="2" />
+              <text x="492" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warning)" transform="rotate(-90 492 270)">CDC → Cloud DWH</text>
+            </g>
+
+            <!-- ZONE C -->
+            <g class="dwh-node" data-dwh="t_enriched" onclick="selectDwh('t_enriched')">
+              <rect class="box-bg" x="510" y="64" width="150" height="128" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="2.2" />
+              <text id="lbl-t-enriched" x="585" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">authors_enriched</text>
+              <text id="sub-t-enriched" x="585" y="106" text-anchor="middle" font-size="12" fill="var(--primary)">PHYSICAL TABLE</text>
+              <text x="585" y="128" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">2/3 Majority Wins</text>
+              <text x="585" y="146" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">True Tie → NULL</text>
+              <text x="585" y="164" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">source_hashes_used</text>
+              <text x="585" y="182" text-anchor="middle" font-size="12" fill="var(--foreground)">enriched_by lineage</text>
+            </g>
+
+            <g class="dwh-node" data-dwh="v_conflicts" onclick="selectDwh('v_conflicts')">
+              <rect class="box-bg" x="510" y="232" width="150" height="106" rx="8" fill="var(--card)" stroke="var(--warning)" stroke-width="1.8" />
+              <text id="lbl-v-conflicts" x="585" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">v_author_conflicts</text>
+              <text id="sub-v-conflicts" x="585" y="274" text-anchor="middle" font-size="12" fill="var(--warning)">Live Audit SQL View</text>
+              <text x="585" y="296" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">2v1 outliers + 1v1 ties</text>
+              <text x="585" y="314" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Catches LLM drift too</text>
+            </g>
+
+            <g class="dwh-node" data-dwh="v_dq" onclick="selectDwh('v_dq')">
+              <rect class="box-bg" x="510" y="384" width="150" height="102" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1.8" />
+              <text id="lbl-v-dq" x="585" y="408" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">v_dq_summary</text>
+              <text id="sub-v-dq" x="585" y="426" text-anchor="middle" font-size="12" fill="var(--success)">Live Quality View</text>
+              <text x="585" y="448" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">3-source coverage,</text>
+              <text x="585" y="466" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">majority vs tie rates</text>
+            </g>
+
+            <!-- ZONE D -->
+            <g class="dwh-node" data-dwh="consume_bi" onclick="selectDwh('consume_bi')">
+              <rect class="box-bg" x="698" y="80" width="138" height="88" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <text id="lbl-c1" x="767" y="106" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Parquet / CSV</text>
+              <text id="sub-c1a" x="767" y="126" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">data/processed/</text>
+              <text id="sub-c1b" x="767" y="144" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Direct SQL / BI</text>
+            </g>
+
+            <g class="dwh-node" data-dwh="consume_rev" onclick="selectDwh('consume_rev')">
+              <rect class="box-bg" x="698" y="242" width="138" height="88" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <text id="lbl-c2" x="767" y="268" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">Conflict Audit</text>
+              <text id="sub-c2a" x="767" y="288" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">author_conflicts.csv</text>
+              <text id="sub-c2b" x="767" y="306" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Tie-break / Overrides</text>
+            </g>
+
+            <g class="dwh-node" data-dwh="consume_dq" onclick="selectDwh('consume_dq')">
+              <rect class="box-bg" x="698" y="392" width="138" height="88" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <text id="lbl-c3" x="767" y="418" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">DQ Gate &amp; Tests</text>
+              <text id="sub-c3a" x="767" y="438" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">pytest SQL checks</text>
+              <text id="sub-c3b" x="767" y="456" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">dq_report.json</text>
+            </g>
+          </svg>
+        </div>
+
+        <aside id="dwh-inspector" class="lg:col-span-4 rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3"></aside>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: 3-SOURCE MAJORITY & CONFLICT SIMULATOR ================= -->
+    <section id="panel-trace" class="hidden space-y-4">
+      <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="text-sm font-semibold">3-Source Reconciliation Simulator (Wikidata • Open Library • Wikipedia)</div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            See how the exact same physical table rule handles unanimous consensus, precision differences, 2-vs-1 majority voting, and true ties.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="sim-unanimous" onclick="setSim('unanimous')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">
+            1. Precision Match
+          </button>
+          <button id="sim-majority" onclick="setSim('majority')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">
+            2. 2-vs-1 Majority
+          </button>
+          <button id="sim-tie" onclick="setSim('tie')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">
+            3. True Tie → NULL
+          </button>
+          <button id="sim-llm" onclick="setSim('llm')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors">
+            4. Future: Gemini Breaks Tie
+          </button>
+        </div>
+      </div>
+
+      <div id="trace-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ================= TAB 3: DEFENSE TRADE-OFFS MATRIX ================= -->
+    <section id="panel-compare" class="hidden space-y-4">
+      <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)]">
+              <th class="p-3.5 font-semibold">Interview Defense Topic</th>
+              <th class="p-3.5 font-semibold">Flat Star Schema / Ephemeral View Only</th>
+              <th class="p-3.5 font-semibold" style="color: var(--primary);">Our Hub + Satellite + Persisted Serving Table</th>
+            </tr>
+          </thead>
+          <tbody id="compare-body" class="divide-y divide-[var(--card-border)] text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let activeTab = 'flow';
+    let mode = 'local';
+    let selectedDwh = 't_enriched';
+    let simCase = 'majority';
+
+    const DWH_NODES = {
+      mentions: {
+        title: 'ingest_mentions (Audit / Staging)',
+        badge: 'Grain: 1 row / raw mention',
+        write: 'Append-only INSERT per pipeline run / scraper event',
+        role: '100% traceability from authors_seed.csv (all 650 rows) or future 600 scrapers to their resolution outcome.',
+        points: [
+          'Stores raw_name, normalized_name, extracted_hints JSONB (role / inline dates), status, match_method, confidence.',
+          'COUNT(*) in ingest_mentions always equals total input rows.'
+        ],
+        defense: 'Proves complete auditability from raw input to final database.'
+      },
+      quarantine: {
+        title: 'Guarded / Unmatched Mentions',
+        badge: 'author_id IS NULL',
+        write: 'Logical slice of ingest_mentions',
+        role: 'Isolates ambiguous surnames ("Brontë", "Machado", "Shelley"), non-persons ("Anónimo", "VV.AA."), and unresolved names without polluting the canonical Hub.',
+        points: [
+          'Stores top competing candidates in resolution_details JSONB for future review or LLM disambiguation.',
+          'Prevents corrupt false merges.'
+        ],
+        defense: 'Directly answers ambiguous authors, collectives, and unknowns.'
+      },
+      llm_plugin: {
+        title: 'Future: Paid LLM Source (gemini-N.n)',
+        badge: 'Cost-Safe Plug-In',
+        write: 'Triggered ONLY on gaps/ties; persisted once in author_source_records',
+        role: 'Treats paid AI enrichment calls (e.g. calling gemini-2.5-pro on "Shakespear" to fill 10 columns) as a first-class persisted source — never ephemeral.',
+        points: [
+          'Stored with source_name="gemini-2.5-pro", prompt_version, tokens & cost in extra_data JSONB, plus payload_hash.',
+          'If Gemini disagrees with Wikidata & Open Library, v_author_conflicts automatically catches the hallucination!'
+        ],
+        defense: 'Modern 2026 DWH design: paid AI calls are audited, versioned, and never recomputed unnecessarily.'
+      },
+      hub: {
+        title: 'HUB: authors',
+        badge: 'Grain: 1 row / canonical author',
+        write: 'INSERT new entity; array-append aliases[] / normalized_keys[]',
+        role: 'Owns ONLY identity — never factual claims like birth_year or nationality.',
+        points: [
+          'GIN-indexed aliases TEXT[] and normalized_keys TEXT[] enable O(1) incremental alias matching.',
+          'merged_into_author_id supports future soft merges.'
+        ],
+        defense: 'Data Vault Hub pattern: isolates stable identity from multi-source attribute churn.'
+      },
+      link: {
+        title: 'LINK: author_external_ids',
+        badge: 'Grain: 1 row / (id_type, id_value)',
+        write: 'INSERT ... ON CONFLICT DO NOTHING inside advisory lock',
+        role: 'Cross-source authority crosswalk (Wikidata, Open Library, Wikipedia, VIAF, ISNI) AND atomic concurrency barrier.',
+        points: [
+          'PRIMARY KEY (id_type, id_value) guarantees parallel workers seeing "Lucila Godoy" and "Gabriela Mistral" converge onto one author_id.'
+        ],
+        defense: 'Solves both cross-source identity linking and parallel scraper race conditions.'
+      },
+      sat: {
+        title: 'SATELLITE: author_source_records',
+        badge: 'Grain: 1 row / (source, entity_id, payload_hash)',
+        write: 'Append-only INSERT (idempotent via payload_hash)',
+        role: 'Preserves every source’s own claims permanently: Wikidata, Open Library, Wikipedia today; 600 scrapers + gemini-N.n tomorrow.',
+        points: [
+          'Core typed columns + extra_data JSONB ("extra box") + raw_payload JSONB + payload_hash + fetched_at.',
+          'Automatic change history on periodic re-runs without destructive updates.'
+        ],
+        defense: 'Zero data loss, scales to 600 sources with zero schema migrations, gives free temporal history.'
+      },
+      cdc: {
+        title: 'CDC Bridge (Production Scale)',
+        badge: 'Debezium / Fivetran → Cloud DWH',
+        write: 'Incremental WAL streaming',
+        role: 'Decouples operational Postgres writes from analytical Cloud DWH workloads (BigQuery / Snowflake).',
+        points: [
+          'Streams the 4 core tables into Cloud DWH; dbt + incremental LLM jobs materialize authors_enriched.'
+        ],
+        defense: 'Clean OLTP-to-OLAP split when scaling to millions of authors.'
+      },
+      t_enriched: {
+        title: 'TABLE: authors_enriched (Persisted Serving Mart)',
+        badge: 'Grain: 1 row / active author',
+        write: 'Physical table — refreshed ONLY when source_hashes_used change',
+        role: 'Physical serving table built via 3-source majority voting (2/3 wins; true tie -> NULL) + precision-aware date comparison.',
+        points: [
+          'Persisted physically (not an ephemeral view) so fast BI reads work out of the box AND future paid LLM synthesis/adjudication is stored permanently.',
+          'Tracks enriched_by ("majority_vote_v1" today, "gemini-N.n" tomorrow) and source_hashes_used[] for hash-based cache invalidation.',
+          'Includes field_provenance JSONB, conflicts JSONB, and extra_data_by_source JSONB.'
+        ],
+        defense: 'Explains why modern AI-augmented DWHs persist serving tables with input-hash lineage instead of recomputing views.'
+      },
+      v_conflicts: {
+        title: 'VIEW: v_author_conflicts',
+        badge: 'Grain: 1 row / disagreed (author, field)',
+        write: 'Cheap live SQL audit view',
+        role: 'Surfaces both 2-vs-1 minority outliers AND unresolved true ties (1-vs-1 or 3-way split), with exact per-source values.',
+        points: [
+          'Always in sync with latest author_source_records.',
+          'Feeds DQ monitoring, manual overrides, and LLM hallucination detection.'
+        ],
+        defense: 'Turns contradictory sources into a live, actionable audit surface.'
+      },
+      v_dq: {
+        title: 'VIEW: v_dq_summary',
+        badge: 'Grain: 1 summary row',
+        write: 'Cheap live SQL audit view',
+        role: 'Single-query quality KPIs: match distribution, duplicates merged, 1/2/3-source coverage, majority-resolved vs tied conflicts.',
+        points: [
+          'Automatically checked by pytest DQ suite and exported into dq_report.json / .md.'
+        ],
+        defense: 'Quantifies data quality with hard numbers instead of hand-waving.'
+      },
+      consume_bi: {
+        title: 'Analytical Exports & BI',
+        badge: 'data/processed/ + SQL',
+        write: 'Exported at pipeline end',
+        role: 'Delivers authors_enriched.parquet/.csv alongside live Postgres so reviewers can inspect results immediately.',
+        points: ['Direct Parquet/CSV export from physical authors_enriched table.'],
+        defense: 'Maps cleanly to downstream BI, search index, or recommendation consumers.'
+      },
+      consume_rev: {
+        title: 'Conflict & Tie-Break Loop',
+        badge: 'Human / LLM Adjudication',
+        write: 'Exported author_conflicts.csv',
+        role: 'Isolates only the small set of true ties for optional 3rd/4th source lookup, manual override, or targeted Gemini tie-breaking.',
+        points: ['Manual overrides or Gemini checks insert right into author_source_records to break ties cleanly.'],
+        defense: 'Cost-efficient: spend human/LLM attention ONLY on unresolved ties.'
+      },
+      consume_dq: {
+        title: 'Automated DQ Gate',
+        badge: 'pytest + dq_report',
+        write: 'Verified every run',
+        role: 'Enforces structural SQL invariants: 100% seed traceability, zero orphan FKs, birth_year < death_year, no duplicate external IDs.',
+        points: ['Fails fast if invariants break; reports coverage and conflict rates cleanly.'],
+        defense: 'Production-grade quality engineering.'
+      }
+    };
+
+    const SIMS = {
+      unanimous: {
+        title: 'Precision Difference ≠ Conflict ("1909-08-08" vs "1909")',
+        rows: [
+          ['wikidata', 'birth_year: 1909 • birth_date: "1909-08-08"', 'ok'],
+          ['openlibrary', 'birth_year: 1909 • birth_date: "1909"', 'ok'],
+          ['wikipedia', 'birth_year: 1909 (Category:1909 births)', 'ok']
+        ],
+        enriched: {
+          birth_year: '1909',
+          birth_date: '"1909-08-08" (most precise agreed date)',
+          status: 'unanimous (3/3 agree on year 1909)',
+          has_conflicts: 'false',
+          enriched_by: 'majority_vote_v1'
+        },
+        conflict_view: '0 rows — precision difference ("1909-08-08" vs "1909") is NOT a false conflict!'
+      },
+      majority: {
+        title: 'Real 2-vs-1 Majority Voting (3 Sources)',
+        rows: [
+          ['wikidata', 'birth_year: 1909 • birth_date: "1909-08-08"', 'ok'],
+          ['wikipedia', 'birth_year: 1909 (Category:1909 births)', 'ok'],
+          ['openlibrary', 'birth_year: 1910 • birth_date: "1910-07-07"', 'warn']
+        ],
+        enriched: {
+          birth_year: '1909 (2-vs-1 majority wins!)',
+          birth_date: '"1909-08-08" (from winning coalition)',
+          status: 'majority (2/3: wikidata, wikipedia)',
+          has_conflicts: 'true (outlier logged!)',
+          enriched_by: 'majority_vote_v1'
+        },
+        conflict_view: '1 row: field="birth_year", outcome="majority_resolved", winning=1909, values={"wikidata":1909, "wikipedia":1909, "openlibrary":1910}'
+      },
+      tie: {
+        title: 'True Tie (1 vs 1 — Only 2 Sources Have a Date & They Disagree)',
+        rows: [
+          ['wikidata', 'birth_year: 1909 • birth_date: "1909-08-08"', 'warn'],
+          ['openlibrary', 'birth_year: 1910 • birth_date: "1910-07-07"', 'warn'],
+          ['wikipedia', 'birth_year: NULL (no birth category found)', 'muted']
+        ],
+        enriched: {
+          birth_year: 'NULL (strict — never guesses a 50/50 tie!)',
+          birth_date: 'NULL',
+          status: 'conflict_tie (1 vs 1)',
+          has_conflicts: 'true',
+          enriched_by: 'majority_vote_v1'
+        },
+        conflict_view: '1 row: field="birth_year", outcome="conflict_tie", winning=NULL, values={"wikidata":1909, "openlibrary":1910}'
+      },
+      llm: {
+        title: 'Future Extension: Paid Gemini Call Breaks the Tie & Persists Forever',
+        rows: [
+          ['wikidata', 'birth_year: 1909 • birth_date: "1909-08-08"', 'ok'],
+          ['openlibrary', 'birth_year: 1910 • birth_date: "1910-07-07"', 'warn'],
+          ['gemini-2.5-pro', 'birth_year: 1909 (persisted once; extra_data has prompt_v1 + cost)', 'pri']
+        ],
+        enriched: {
+          birth_year: '1909 (now 2-vs-1 majority!)',
+          birth_date: '"1909-08-08"',
+          status: 'majority (2/3: wikidata, gemini-2.5-pro)',
+          has_conflicts: 'true (openlibrary outlier retained)',
+          enriched_by: 'majority_vote_v1 (cached via source_hashes_used)'
+        },
+        conflict_view: '1 row: field="birth_year", outcome="majority_resolved", winning=1909, values={"wikidata":1909, "gemini-2.5-pro":1909, "openlibrary":1910}'
+      }
+    };
+
+    const COMPARE_ROWS = [
+      [
+        'Contradictory Sources (3 → 600)',
+        'Must pick one winner at ingest time; losing source value is silently overwritten and lost.',
+        'All 3+ sources persist in author_source_records; authors_enriched runs 2/3 majority voting (true tie -> NULL), and v_author_conflicts logs every outlier & tie.'
+      ],
+      [
+        'Paid AI / LLM Enrichment (gemini-N.n)',
+        'Ephemeral views or ad-hoc overwrites risk re-running expensive LLM calls or losing model provenance.',
+        'LLM output persists once in author_source_records (source_name="gemini-N.n") AND authors_enriched is a physical table tracking source_hashes_used — zero double spend, automatic hallucination detection.'
+      ],
+      [
+        'Periodic Updates & History',
+        'UPDATE overwrites history unless complex SCD Type 2 triggers are built on every attribute.',
+        'UNIQUE(source, entity_id, payload_hash) appends a new row ONLY when data changes — free temporal history & incremental refresh triggers.'
+      ],
+      [
+        'Date Precision Differences',
+        'Comparing raw strings ("1909-08-08" vs "1909") produces noisy false conflicts.',
+        'Precision-aware reconciliation compares overlapping granularity (birth_year) and retains the most precise agreed date.'
+      ],
+      [
+        'Scaling to Millions & Cloud DWH',
+        'OLTP upserts and heavy BI scans collide on one mutated wide table.',
+        'Append-only Postgres core streams via CDC into BigQuery/Snowflake; dbt + incremental LLM workers materialize authors_enriched.'
+      ]
+    ];
+
+    function switchTab(t) {
+      activeTab = t;
+      ['flow', 'trace', 'compare'].forEach(id => {
+        document.getElementById('panel-' + id).classList.toggle('hidden', id !== t);
+        const btn = document.getElementById('tab-' + id);
+        if (id === t) {
+          btn.style.background = 'var(--primary)';
+          btn.style.color = 'var(--primary-foreground)';
+          btn.style.borderColor = 'var(--primary)';
+        } else {
+          btn.style.background = 'var(--card)';
+          btn.style.color = 'var(--foreground)';
+          btn.style.borderColor = 'var(--border)';
+        }
+      });
+    }
+
+    function setMode(m) {
+      mode = m;
+      ['local', 'scale'].forEach(id => {
+        const b = document.getElementById('mode-' + id);
+        if (id === m) {
+          b.style.background = 'var(--primary)';
+          b.style.color = 'var(--primary-foreground)';
+          b.style.borderColor = 'var(--primary)';
+        } else {
+          b.style.background = 'var(--background)';
+          b.style.color = 'var(--foreground)';
+          b.style.borderColor = 'var(--border)';
+        }
+      });
+
+      const isScale = m === 'scale';
+      document.getElementById('scale-bridge').classList.toggle('hidden', !isScale);
+      document.getElementById('zone-c-title').textContent = isScale ? 'C. DBT + LLM GOLD' : 'C. PERSISTED MART';
+      document.getElementById('lbl-t-enriched').textContent = isScale ? 'dim_authors_gold' : 'authors_enriched';
+      document.getElementById('sub-t-enriched').textContent = isScale ? 'dbt + LLM Persisted' : 'PHYSICAL TABLE';
+      document.getElementById('lbl-v-conflicts').textContent = isScale ? 'fct_conflicts_gold' : 'v_author_conflicts';
+      document.getElementById('lbl-v-dq').textContent = isScale ? 'fct_dq_daily' : 'v_dq_summary';
+      document.getElementById('lbl-c1').textContent = isScale ? 'BI / Search / ML' : 'Parquet / CSV';
+      document.getElementById('sub-c1a').textContent = isScale ? 'Looker / Catalog API' : 'data/processed/';
+      document.getElementById('sub-c1b').textContent = isScale ? 'BigQuery / Snowflake' : 'Direct SQL / BI';
+      if (isScale) selectDwh('cdc'); else selectDwh('t_enriched');
+    }
+
+    function selectDwh(id) {
+      selectedDwh = id;
+      document.querySelectorAll('#dwh-svg .dwh-node').forEach(el => {
+        el.classList.toggle('dwh-selected', el.dataset.dwh === id);
+      });
+      const n = DWH_NODES[id];
+      document.getElementById('dwh-inspector').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <h2 class="text-sm font-semibold">${n.title}</h2>
+          <span class="text-xs px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">${n.badge}</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${n.role}</p>
+        <div class="pt-2 border-t border-[var(--card-border)] text-xs">
+          <span class="text-[var(--muted-foreground)]">Write Pattern:</span>
+          <span class="font-medium text-[var(--foreground)]">${n.write}</span>
+        </div>
+        <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
+          <div class="text-xs font-semibold">Key Design Details</div>
+          <ul class="space-y-1.5 text-xs text-[var(--muted-foreground)] list-disc pl-4">
+            ${n.points.map(p => `<li>${p}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs">
+          <div class="font-semibold mb-1" style="color: var(--primary);">Interview Defense Angle</div>
+          <div class="text-[var(--muted-foreground)]">${n.defense}</div>
+        </div>
+      `;
+    }
+
+    function setSim(s) {
+      simCase = s;
+      renderSim();
+    }
+
+    function renderSim() {
+      ['unanimous', 'majority', 'tie', 'llm'].forEach(k => {
+        const b = document.getElementById('sim-' + k);
+        if (k === simCase) {
+          b.style.background = 'var(--primary)';
+          b.style.color = 'var(--primary-foreground)';
+          b.style.borderColor = 'var(--primary)';
+        } else {
+          b.style.background = 'var(--background)';
+          b.style.color = 'var(--foreground)';
+          b.style.borderColor = 'var(--border)';
+        }
+      });
+
+      const s = SIMS[simCase];
+      const colorFor = c => c === 'ok' ? 'var(--success)' : c === 'warn' ? 'var(--warning)' : c === 'pri' ? 'var(--chart-6)' : 'var(--border)';
+
+      document.getElementById('trace-grid').innerHTML = `
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-semibold font-mono">1. author_source_records (Persisted Claims)</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">Immutable rows</span>
+          </div>
+          <div class="text-xs font-medium text-[var(--foreground)]">${s.title}</div>
+          <div class="space-y-2 text-xs font-mono">
+            ${s.rows.map(([src, val, st]) => `
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border" style="border-color: ${colorFor(st)};">
+                <strong style="color: ${colorFor(st)};">${src}</strong>: ${val}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-semibold font-mono">2. TABLE: authors_enriched (Persisted Serving Row)</h3>
+            <span class="text-xs font-mono" style="color: ${s.enriched.has_conflicts.startsWith('true') ? 'var(--warning)' : 'var(--success)'};">
+              has_conflicts = ${s.enriched.has_conflicts}
+            </span>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono space-y-1.5">
+            <div>birth_year: <strong style="color: ${s.enriched.birth_year.startsWith('NULL') ? 'var(--warning)' : 'var(--success)'};">${s.enriched.birth_year}</strong></div>
+            <div>birth_date: <span>${s.enriched.birth_date}</span></div>
+            <div>field_provenance: <span class="text-[var(--muted-foreground)]">${s.enriched.status}</span></div>
+            <div>enriched_by: <span style="color: var(--primary);">${s.enriched.enriched_by}</span></div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-xs font-semibold font-mono">3. VIEW: v_author_conflicts</div>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono text-[var(--muted-foreground)]">
+              ${s.conflict_view}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCompare() {
+      document.getElementById('compare-body').innerHTML = COMPARE_ROWS.map(([topic, flat, ours]) => `
+        <tr class="hover:bg-[var(--background)] transition-colors">
+          <td class="p-3.5 font-semibold text-[var(--foreground)] align-top">${topic}</td>
+          <td class="p-3.5 text-[var(--muted-foreground)] align-top">${flat}</td>
+          <td class="p-3.5 text-[var(--foreground)] align-top">${ours}</td>
+        </tr>
+      `).join('');
+    }
+
+    switchTab('flow');
+    setMode('local');
+    renderSim();
+    renderCompare();
+  </script>
+</body>
+</html>
+
