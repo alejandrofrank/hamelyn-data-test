@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hamelyn / authors-inspector</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --err: #b91c1c;
+      --err-soft: #fef2f2;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --border-soft: #1f2937;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --ok: #4ade80;
+      --ok-soft: #052e16;
+      --warn: #fbbf24;
+      --warn-soft: #451a03;
+      --err: #f87171;
+      --err-soft: #450a0a;
+      --purple: #c4b5fd;
+      --purple-soft: #2e1065;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.45;
+      background: var(--bg);
+      color: var(--fg);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, .mono { font-family: var(--mono); font-size: 12px; }
+
+    /* Layout */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .meta-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .pill.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+    .pill.warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+    .pill.err { color: var(--err); background: var(--err-soft); border-color: transparent; }
+    .pill.accent { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+    .pill.purple { color: var(--purple); background: var(--purple-soft); border-color: transparent; }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* KPI Strip */
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .kpi {
+      padding: 6px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      background: var(--bg);
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-family: var(--mono); font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .kpi-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+    /* Tabs & Toolbar */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      overflow-x: auto;
+    }
+    .tab {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      padding: 8px 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: transparent;
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    main {
+      padding: 14px 16px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    input[type="search"], select {
+      font-family: var(--sans);
+      font-size: 12px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--fg);
+    }
+    input[type="search"] { min-width: 260px; flex: 1; max-width: 420px; }
+    .count-note { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: auto; }
+
+    /* Table */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+    }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { color: var(--fg); }
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+    tbody tr:hover { background: var(--surface-alt); }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.selected { background: var(--accent-soft); }
+    .num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+    .nowrap { white-space: nowrap; }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 40;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(640px, 100vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18);
+    }
+    .drawer.open { display: flex; }
+    .drawer-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-alt);
+    }
+    .drawer-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .card {
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 10px;
+      background: var(--bg);
+    }
+    .alias-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    pre {
+      margin: 6px 0 0;
+      padding: 8px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    details summary {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .null-val { font-family: var(--mono); color: var(--warn); font-style: italic; }
+    .bio-box { font-size: 12.5px; line-height: 1.5; color: var(--fg); }
+    .ext-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>hamelyn / authors-inspector</span>
+      <span id="backend-pill" class="pill accent">loading...</span>
+      <span id="batch-pill" class="pill">batch: —</span>
+    </div>
+    <div class="meta-pills">
+      <span class="pill">Esc closes drawer</span>
+      <button id="theme-btn" onclick="toggleTheme()">Theme: Auto</button>
+    </div>
+  </header>
+
+  <section id="kpi-bar" class="kpi-bar"></section>
+
+  <nav class="tabs">
+    <button id="tab-authors" class="tab active" onclick="switchTab('authors')">Authors</button>
+    <button id="tab-conflicts" class="tab" onclick="switchTab('conflicts')">Conflicts</button>
+    <button id="tab-mentions" class="tab" onclick="switchTab('mentions')">Seed Audit / Mentions</button>
+  </nav>
+
+  <main>
+    <!-- AUTHORS PANEL -->
+    <section id="panel-authors">
+      <div class="toolbar">
+        <input id="author-search" type="search" placeholder="Search name, alias, Wikidata QID, OLID, nationality, UUID..." oninput="renderAuthors()" />
+        <select id="author-filter" onchange="renderAuthors()">
+          <option value="all">Filter: All authors</option>
+          <option value="conflicts">Has conflicts</option>
+          <option value="merged">Merged (&gt;1 seed mention)</option>
+          <option value="lt3">Fewer than 3 sources</option>
+          <option value="no_birth">Missing / tied birth_year</option>
+          <option value="no_nat">Missing / tied nationality</option>
+        </select>
+        <span id="author-count" class="count-note"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" onclick="sortAuthors('canonical_name')">Canonical Name</th>
+              <th class="sortable num" onclick="sortAuthors('birth_year')">Years</th>
+              <th class="sortable" onclick="sortAuthors('nationality')">Nationality</th>
+              <th class="sortable num" onclick="sortAuthors('work_count')">Works</th>
+              <th>Sources</th>
+              <th class="sortable num" onclick="sortAuthors('mention_count')">Mentions</th>
+              <th class="sortable num" onclick="sortAuthors('alias_count')">Aliases</th>
+              <th>Conflicts</th>
+            </tr>
+          </thead>
+          <tbody id="authors-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CONFLICTS PANEL -->
+    <section id="panel-conflicts" class="hidden">
+      <div class="toolbar">
+        <input id="conflict-search" type="search" placeholder="Search author or conflicting value..." oninput="renderConflicts()" />
+        <select id="conflict-field" onchange="renderConflicts()">
+          <option value="all">Field: All</option>
+          <option value="birth_year">birth_year</option>
+          <option value="birth_date">birth_date</option>
+          <option value="death_year">death_year</option>
+          <option value="death_date">death_date</option>
+          <option value="nationality">nationality</option>
+        </select>
+        <select id="conflict-outcome" onchange="renderConflicts()">
+          <option value="all">Outcome: All</option>
+          <option value="majority_resolved">majority_resolved (2v1)</option>
+          <option value="conflict_tie">conflict_tie (NULL)</option>
+        </select>
+        <span id="conflict-count" class="count-note"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Author</th>
+              <th>Field</th>
+              <th>Outcome</th>
+              <th>Winner</th>
+              <th>Wikidata</th>
+              <th>Open Library</th>
+              <th>Wikipedia</th>
+            </tr>
+          </thead>
+          <tbody id="conflicts-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MENTIONS AUDIT PANEL -->
+    <section id="panel-mentions" class="hidden">
+      <div class="toolbar">
+        <input id="mention-search" type="search" placeholder="Search raw CSV name, normalized key, resolved author, row #..." oninput="renderMentions()" />
+        <select id="mention-status" onchange="renderMentions()">
+          <option value="all">Status: All</option>
+          <option value="matched">matched</option>
+          <option value="ambiguous">ambiguous</option>
+          <option value="unresolved">unresolved</option>
+          <option value="non_person">non_person</option>
+        </select>
+        <select id="mention-method" onchange="renderMentions()">
+          <option value="all">Match method: All</option>
+        </select>
+        <span id="mention-count" class="count-note"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">Row</th>
+              <th>Raw Seed Name</th>
+              <th>Normalized</th>
+              <th>Extracted Hints</th>
+              <th>Status</th>
+              <th>Method</th>
+              <th class="num">Conf</th>
+              <th>Resolved Author / Candidates</th>
+            </tr>
+          </thead>
+          <tbody id="mentions-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUTHOR LINEAGE INSPECTOR DRAWER -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="drawer" class="drawer" aria-label="Author technical lineage inspector">
+    <div class="drawer-header">
+      <div>
+        <div id="drawer-title" style="font-size:16px;font-weight:700;"></div>
+        <div id="drawer-id" class="mono muted" style="margin-top:2px;"></div>
+        <div id="drawer-links" class="ext-links"></div>
+      </div>
+      <button onclick="closeDrawer()">Close [Esc]</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <script>
+    const state = {
+      summary: null,
+      authors: [],
+      conflicts: [],
+      mentions: [],
+      activeTab: 'authors',
+      sortKey: 'canonical_name',
+      sortDir: 1,
+      selectedAuthorId: null,
+      theme: localStorage.getItem('hamelyn-theme') || 'auto',
+    };
+
+    function esc(v) {
+      if (v === null || v === undefined) return '';
+      return String(v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyTheme() {
+      const dark = state.theme === 'dark' || (state.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      document.getElementById('theme-btn').textContent = `Theme: ${state.theme}`;
+    }
+
+    function toggleTheme() {
+      const order = ['auto', 'dark', 'light'];
+      state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+      localStorage.setItem('hamelyn-theme', state.theme);
+      applyTheme();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['authors', 'conflicts', 'mentions'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function fmtYear(y) {
+      if (y === null || y === undefined) return '?';
+      return y < 0 ? `${Math.abs(y)} BCE` : String(y);
+    }
+
+    function fmtYears(b, d) {
+      if (b === null && d === null) return '<span class="muted">—</span>';
+      return `${fmtYear(b)} – ${d === null ? '' : fmtYear(d)}`;
+    }
+
+    function statusBadge(status) {
+      const cls = status === 'matched' || status === 'unanimous' || status === 'majority_resolved' || status === 'majority'
+        ? 'ok'
+        : status === 'ambiguous' || status === 'conflict_tie'
+        ? 'warn'
+        : status === 'unresolved'
+        ? 'err'
+        : status === 'non_person'
+        ? 'purple'
+        : '';
+      return `<span class="pill ${cls}">${esc(status)}</span>`;
+    }
+
+    function renderSummary() {
+      const s = state.summary;
+      const k = s.kpis || {};
+      document.getElementById('backend-pill').textContent = s.data_source_label || s.backend;
+      document.getElementById('batch-pill').textContent = `batch: ${s.batch_id || '—'}`;
+      document.getElementById('tab-authors').textContent = `Authors (${state.authors.length})`;
+      document.getElementById('tab-conflicts').textContent = `Conflicts (${state.conflicts.length})`;
+      document.getElementById('tab-mentions').textContent = `Seed Audit / Mentions (${state.mentions.length})`;
+
+      const cards = [
+        ['Seed Rows', k.total_mentions ?? state.mentions.length, '100% traced'],
+        ['Canonical Authors', k.unique_canonical_authors ?? state.authors.length, `${k.duplicates_merged ?? 0} dupes merged`],
+        ['3-Source Coverage', `${k.authors_3_sources ?? 0}/${k.unique_canonical_authors ?? state.authors.length}`, `${k.authors_2_sources ?? 0} two-src, ${k.authors_1_source ?? 0} one-src`],
+        ['Ambiguous / Unres.', `${k.ambiguous_mentions ?? 0} / ${k.unresolved_mentions ?? 0}`, `${k.non_person_mentions ?? 0} non-person`],
+        ['Majority Resolved', k.conflicts_majority_resolved ?? 0, '2-vs-1 vote won'],
+        ['Tied (NULL)', k.conflicts_tied_null ?? 0, `${k.authors_with_conflicts ?? 0} authors w/ diff`],
+        ['Completeness', `${k.pct_birth_year_filled ?? 0}% birth`, `${k.pct_bio_filled ?? 0}% bio • ${k.pct_work_count_filled ?? 0}% works`],
+      ];
+
+      document.getElementById('kpi-bar').innerHTML = cards.map(([label, val, sub]) => `
+        <div class="kpi">
+          <div class="kpi-label">${esc(label)}</div>
+          <div class="kpi-val">${esc(val)}</div>
+          <div class="kpi-sub">${esc(sub)}</div>
+        </div>
+      `).join('');
+
+      // Populate match_method dropdown
+      const methodSelect = document.getElementById('mention-method');
+      const methods = Object.entries(s.method_counts || {}).sort((a, b) => b[1] - a[1]);
+      methodSelect.innerHTML = '<option value="all">Match method: All</option>' + methods
+        .map(([m, c]) => `<option value="${esc(m)}">${esc(m)} (${c})</option>`)
+        .join('');
+    }
+
+    function sortAuthors(key) {
+      if (state.sortKey === key) state.sortDir *= -1;
+      else { state.sortKey = key; state.sortDir = 1; }
+      renderAuthors();
+    }
+
+    function renderAuthors() {
+      const q = document.getElementById('author-search').value.trim().toLowerCase();
+      const flt = document.getElementById('author-filter').value;
+
+      let rows = state.authors.filter(a => {
+        if (q && !a.search_blob.includes(q)) return false;
+        if (flt === 'conflicts' && !a.has_conflicts) return false;
+        if (flt === 'merged' && a.mention_count <= 1) return false;
+        if (flt === 'lt3' && a.source_count >= 3) return false;
+        if (flt === 'no_birth' && a.birth_year !== null) return false;
+        if (flt === 'no_nat' && a.nationality !== null) return false;
+        return true;
+      });
+
+      const key = state.sortKey;
+      const dir = state.sortDir;
+      rows.sort((a, b) => {
+        const va = a[key], vb = b[key];
+        if (va === null || va === undefined) return 1;
+        if (vb === null || vb === undefined) return -1;
+        if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+        return String(va).localeCompare(String(vb)) * dir;
+      });
+
+      document.getElementById('author-count').textContent = `Showing ${rows.length} of ${state.authors.length}`;
+
+      document.getElementById('authors-tbody').innerHTML = rows.map(a => `
+        <tr class="clickable ${state.selectedAuthorId === a.author_id ? 'selected' : ''}" onclick="openAuthor('${esc(a.author_id)}')">
+          <td>
+            <strong>${esc(a.canonical_name)}</strong>
+            <div class="mono muted" style="font-size:11px;">${esc(a.external_ids.wikidata || '')}${a.external_ids.openlibrary ? ' · ' + esc(a.external_ids.openlibrary) : ''}</div>
+          </td>
+          <td class="num">${fmtYears(a.birth_year, a.death_year)}</td>
+          <td>${a.nationality ? esc(a.nationality) : '<span class="null-val">NULL</span>'}</td>
+          <td class="num">${a.work_count !== null ? a.work_count : '<span class="muted">—</span>'}</td>
+          <td class="nowrap">${a.sources.map(s => `<span class="pill">${esc(s)}</span>`).join(' ')}</td>
+          <td class="num">${a.mention_count > 1 ? `<span class="pill accent">${a.mention_count}</span>` : a.mention_count}</td>
+          <td class="num">${a.alias_count}</td>
+          <td>${a.has_conflicts ? a.conflict_fields.map(f => `<span class="pill warn">${esc(f)}</span>`).join(' ') : '<span class="muted">—</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderConflicts() {
+      const q = document.getElementById('conflict-search').value.trim().toLowerCase();
+      const fld = document.getElementById('conflict-field').value;
+      const out = document.getElementById('conflict-outcome').value;
+
+      const rows = state.conflicts.filter(c => {
+        if (fld !== 'all' && c.field_name !== fld) return false;
+        if (out !== 'all' && c.resolution_outcome !== out) return false;
+        if (q) {
+          const hay = `${c.canonical_name} ${c.field_name} ${c.winning_value || ''} ${JSON.stringify(c.values_by_source)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('conflict-count').textContent = `Showing ${rows.length} of ${state.conflicts.length}`;
+
+      document.getElementById('conflicts-tbody').innerHTML = rows.map(c => {
+        const v = c.values_by_source || {};
+        const cell = src => v[src] !== undefined && v[src] !== null
+          ? `<span class="mono">${esc(v[src])}</span>`
+          : '<span class="muted">—</span>';
+        return `
+          <tr class="clickable" onclick="openAuthor('${esc(c.author_id)}')">
+            <td><strong>${esc(c.canonical_name)}</strong></td>
+            <td class="mono">${esc(c.field_name)}</td>
+            <td>${statusBadge(c.resolution_outcome)}</td>
+            <td>${c.winning_value !== null ? `<strong class="mono">${esc(c.winning_value)}</strong>` : '<span class="null-val">NULL</span>'}</td>
+            <td>${cell('wikidata')}</td>
+            <td>${cell('openlibrary')}</td>
+            <td>${cell('wikipedia')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderMentions() {
+      const q = document.getElementById('mention-search').value.trim().toLowerCase();
+      const st = document.getElementById('mention-status').value;
+      const meth = document.getElementById('mention-method').value;
+
+      const rows = state.mentions.filter(m => {
+        if (st !== 'all' && m.resolution_status !== st) return false;
+        if (meth !== 'all' && m.match_method !== meth) return false;
+        if (q) {
+          const hay = `${m.source_row_num} ${m.raw_name} ${m.normalized_name} ${m.author_canonical_name || ''} ${m.match_method}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('mention-count').textContent = `Showing ${rows.length} of ${state.mentions.length}`;
+
+      document.getElementById('mentions-tbody').innerHTML = rows.map(m => {
+        const hints = m.extracted_hints && Object.keys(m.extracted_hints).length
+          ? `<span class="mono">${esc(JSON.stringify(m.extracted_hints))}</span>`
+          : '<span class="muted">—</span>';
+
+        let targetCell = '<span class="muted">—</span>';
+        if (m.author_id) {
+          targetCell = `<a href="javascript:void(0)" onclick="openAuthor('${esc(m.author_id)}')"><strong>${esc(m.author_canonical_name || m.author_id)}</strong></a>`;
+        } else if (m.resolution_details && Array.isArray(m.resolution_details.candidates) && m.resolution_details.candidates.length) {
+          targetCell = m.resolution_details.candidates.slice(0, 4).map(c =>
+            `<span class="pill" title="${esc(c.description || '')}">${esc(c.label)} (${esc(c.entity_id)}, ${c.sitelinks != null ? c.sitelinks + 'sl' : (c.work_count != null ? c.work_count + 'w' : c.score)})</span>`
+          ).join(' ');
+        }
+
+        return `
+          <tr>
+            <td class="num">${m.source_row_num}</td>
+            <td class="mono">${m.raw_name ? esc(m.raw_name) : '<span class="muted">&lt;blank&gt;</span>'}</td>
+            <td>${esc(m.normalized_name)}</td>
+            <td>${hints}</td>
+            <td>${statusBadge(m.resolution_status)}</td>
+            <td class="mono">${esc(m.match_method)}</td>
+            <td class="num">${m.match_confidence !== null ? m.match_confidence.toFixed(2) : '—'}</td>
+            <td>${targetCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function extLinksHtml(ext) {
+      const links = [];
+      if (ext.wikidata) links.push(['Wikidata: ' + ext.wikidata, `https://www.wikidata.org/wiki/${encodeURIComponent(ext.wikidata)}`]);
+      if (ext.openlibrary) links.push(['Open Library: ' + ext.openlibrary, `https://openlibrary.org/authors/${encodeURIComponent(ext.openlibrary)}`]);
+      if (ext.wikipedia_en) links.push(['Wikipedia (EN)', `https://en.wikipedia.org/wiki/${encodeURIComponent(ext.wikipedia_en.replace(/ /g, '_'))}`]);
+      else if (ext.wikipedia_es) links.push(['Wikipedia (ES)', `https://es.wikipedia.org/wiki/${encodeURIComponent(ext.wikipedia_es.replace(/ /g, '_'))}`]);
+      if (ext.viaf) links.push(['VIAF: ' + ext.viaf, `https://viaf.org/viaf/${encodeURIComponent(ext.viaf)}/`]);
+      if (ext.isni) links.push(['ISNI: ' + ext.isni, `https://isni.org/isni/${encodeURIComponent(ext.isni)}`]);
+      return links.map(([lbl, href]) => `<a class="pill accent" target="_blank" rel="noopener noreferrer" href="${href}">${esc(lbl)} ↗</a>`).join('');
+    }
+
+    async function openAuthor(authorId) {
+      state.selectedAuthorId = authorId;
+      if (state.activeTab === 'authors') renderAuthors();
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawer-title').textContent = 'Loading...';
+      document.getElementById('drawer-id').textContent = authorId;
+      document.getElementById('drawer-links').innerHTML = '';
+      document.getElementById('drawer-body').innerHTML = '<div class="muted">Fetching author lineage...</div>';
+
+      const res = await fetch(`/api/authors/${encodeURIComponent(authorId)}`);
+      if (!res.ok) {
+        document.getElementById('drawer-body').innerHTML = `<div class="pill err">Error loading author (${res.status})</div>`;
+        return;
+      }
+      const a = await res.json();
+      document.getElementById('drawer-title').textContent = a.canonical_name;
+      document.getElementById('drawer-id').textContent = `author_id: ${a.author_id}  •  enriched_by: ${a.enriched_by}`;
+      document.getElementById('drawer-links').innerHTML = extLinksHtml(a.external_ids || {});
+
+      const prov = a.field_provenance || {};
+      const coreFields = [
+        ['birth_year', a.birth_year],
+        ['birth_date', a.birth_date],
+        ['death_year', a.death_year],
+        ['death_date', a.death_date],
+        ['nationality', a.nationality],
+        ['primary_language', a.primary_language],
+        ['work_count', a.work_count],
+      ];
+
+      const provRows = coreFields.map(([fname, val]) => {
+        const p = prov[fname] || {};
+        const srcs = (p.sources || []).map(s => `<span class="pill">${esc(s)}</span>`).join(' ');
+        const dissent = (p.dissenting_sources || []).length
+          ? ` <span class="muted">dissent:</span> ${p.dissenting_sources.map(s => `<span class="pill warn">${esc(s)}</span>`).join(' ')}`
+          : '';
+        return `
+          <tr>
+            <td class="mono">${esc(fname)}</td>
+            <td class="mono">${val !== null && val !== undefined ? esc(val) : '<span class="null-val">NULL</span>'}</td>
+            <td>${p.status ? statusBadge(p.status) : '<span class="muted">—</span>'}</td>
+            <td>${srcs}${dissent}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const conflictEntries = Object.entries(a.conflicts || {});
+      const conflictsHtml = conflictEntries.length
+        ? `<div>
+            <h3 class="section-title">Conflicts (${conflictEntries.length})</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Field</th><th>Outcome</th><th>Winner</th><th>Values by Source</th></tr></thead>
+              <tbody>
+                ${conflictEntries.map(([fld, det]) => `
+                  <tr>
+                    <td class="mono">${esc(fld)}</td>
+                    <td>${statusBadge(det.outcome)}</td>
+                    <td class="mono">${det.winning_value !== null && det.winning_value !== undefined ? esc(det.winning_value) : '<span class="null-val">NULL</span>'}</td>
+                    <td class="mono">${esc(JSON.stringify(det.values_by_source || {}))}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table></div>
+          </div>`
+        : '';
+
+      const mentionsHtml = (a.mentions || []).length
+        ? `<div>
+            <h3 class="section-title">Upstream Seed Lineage — ingest_mentions (${a.mentions.length})</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th class="num">Row</th><th>Raw Seed Name</th><th>Method</th><th class="num">Conf</th><th>Hints</th></tr></thead>
+              <tbody>
+                ${a.mentions.map(m => `
+                  <tr>
+                    <td class="num">${m.source_row_num}</td>
+                    <td class="mono">${esc(m.raw_name)}</td>
+                    <td class="mono">${esc(m.match_method)}</td>
+                    <td class="num">${m.match_confidence != null ? Number(m.match_confidence).toFixed(2) : '—'}</td>
+                    <td class="mono">${m.extracted_hints && Object.keys(m.extracted_hints).length ? esc(JSON.stringify(m.extracted_hints)) : '—'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table></div>
+          </div>`
+        : '';
+
+      const extraBySource = a.extra_data_by_source || {};
+      const extraCards = Object.entries(extraBySource).map(([src, data]) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong class="mono">${esc(src)}</strong>
+            <span class="pill">extra_data JSONB</span>
+          </div>
+          <pre>${esc(JSON.stringify(data, null, 2))}</pre>
+        </div>
+      `).join('');
+
+      const liveSourceRecordsHtml = (a.source_records || []).length
+        ? `<div>
+            <h3 class="section-title">Raw Source Records — author_source_records (${a.source_records.length})</h3>
+            ${a.source_records.map(sr => `
+              <div class="card" style="margin-bottom:8px;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;">
+                  <strong class="mono">${esc(sr.source_name)} :: ${esc(sr.source_entity_id)}</strong>
+                  <span class="mono muted">${esc(sr.fetched_at || '')}</span>
+                </div>
+                <div class="mono muted" style="font-size:11px;margin-top:3px;">payload_hash: ${esc(sr.payload_hash)}</div>
+                <div class="mono" style="margin-top:4px;">birth=${esc(sr.birth_date || sr.birth_year || '—')} | death=${esc(sr.death_date || sr.death_year || '—')} | nat=${esc(sr.nationality || '—')} | works=${esc(sr.work_count ?? '—')}</div>
+              </div>
+            `).join('')}
+          </div>`
+        : '';
+
+      document.getElementById('drawer-body').innerHTML = `
+        ${a.short_bio ? `<div>
+          <h3 class="section-title">Bio <span class="muted">(${esc((prov.short_bio || {}).sources ? prov.short_bio.sources.join(', ') : '')})</span></h3>
+          <div class="card bio-box">${esc(a.short_bio)}</div>
+        </div>` : ''}
+
+        <div>
+          <h3 class="section-title">Core Fields &amp; Field Provenance</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Field</th><th>Value</th><th>Status</th><th>Sources</th></tr></thead>
+            <tbody>${provRows}</tbody>
+          </table></div>
+        </div>
+
+        ${conflictsHtml}
+        ${mentionsHtml}
+
+        <div>
+          <h3 class="section-title">Aliases (${(a.aliases || []).length})</h3>
+          <div class="card alias-list">
+            ${(a.aliases || []).map(al => `<span class="pill">${esc(al)}</span>`).join('')}
+          </div>
+        </div>
+
+        ${liveSourceRecordsHtml}
+
+        <div>
+          <h3 class="section-title">Unstructured Extra Box by Source (extra_data_by_source)</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">${extraCards || '<div class="muted">None</div>'}</div>
+        </div>
+
+        <div>
+          <h3 class="section-title">Reconciliation Metadata</h3>
+          <div class="card mono" style="font-size:11px;">
+            <div>enriched_by: ${esc(a.enriched_by)}</div>
+            <div>sources (${a.source_count}): ${esc((a.sources || []).join(', '))}</div>
+            <div>updated_at: ${esc(a.updated_at)}</div>
+            <details>
+              <summary>source_hashes_used (${(a.source_hashes_used || []).length})</summary>
+              <pre>${esc(JSON.stringify(a.source_hashes_used || [], null, 2))}</pre>
+            </details>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeDrawer() {
+      state.selectedAuthorId = null;
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.getElementById('drawer').classList.remove('open');
+      if (state.activeTab === 'authors') renderAuthors();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    async function boot() {
+      applyTheme();
+      const [summary, authors, conflicts, mentions] = await Promise.all([
+        fetch('/api/summary').then(r => r.json()),
+        fetch('/api/authors').then(r => r.json()),
+        fetch('/api/conflicts').then(r => r.json()),
+        fetch('/api/mentions').then(r => r.json()),
+      ]);
+      state.summary = summary;
+      state.authors = authors;
+      state.conflicts = conflicts;
+      state.mentions = mentions;
+      renderSummary();
+      renderAuthors();
+      renderConflicts();
+      renderMentions();
+    }
+
+    boot();
+  </script>
+</body>
+</html>

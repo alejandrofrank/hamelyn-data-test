@@ -50,5 +50,17 @@ services:
       - ./sql:/app/sql
       - ./tests:/app/tests
 
+  dashboard:
+    build: .
+    profiles: ["dashboard"]
+    command: ["python", "-m", "src.dashboard", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "${DASHBOARD_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://hamelyn:hamelyn@postgres:5432/hamelyn_authors}
+    volumes:
+      - ./data:/app/data:ro
+      - ./src:/app/src:ro
+
 volumes:
   pgdata:
